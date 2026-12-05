@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "note": "Public openly licensed clips downloaded from Wikimedia Commons. Rep counts come from a single machine-assisted pass over video contact sheets (not verified by a person, not independent of the author). Clips are jumping-jack footage: only the arm-to-torso angle is used. Not rehabilitation data.",
+  "reference": {
+    "clip": "jj_long",
+    "start_ms": 0,
+    "end_ms": 2400,
+    "note": "first repetition of the long clip, taught in fixed mode"
+  },
+  "clips": {
+    "jj_long": {
+      "path": "local_data/clips/jj_long_ccby3.webm",
+      "title": "Jumping Jacks-GcfADxQr0kI.webm",
+      "license": "CC BY 3.0",
+      "person": "same person as reference (not independent)"
+    },
+    "jj_sweat": {
+      "path": "local_data/clips/jj_sweat_ccby3.webm",
+      "title": "The 6-Minute Sweat Workout. Jumping Jacks-NeN8c-94EOo.webm",
+      "license": "CC BY 3.0",
+      "person": "different person (independent of reference)"
+    },
+    "jj_ants": {
+      "path": "local_data/clips/jj_slow_cc0.webm",
+      "title": "Jumping jack slow motion.webm (footage of ants, no person)",
+      "license": "CC0",
+      "person": "none"
+    }
+  },
+  "tests": [
+    {
+      "id": "long_after_reference",
+      "clip": "jj_long",
+      "start_ms": 2350,
+      "end_ms": null,
+      "expected_reps": 39,
+      "note": "completed cycles counted from frames (machine-assisted) at 5 fps; arms-down rest at 2.4 s and 38.6 s"
+    },
+    {
+      "id": "sweat_independent",
+      "clip": "jj_sweat",
+      "start_ms": 0,
+      "end_ms": null,
+      "expected_reps": 8,
+      "note": "8 complete arm raises counted from frames (machine-assisted); first annotation said 7 (wrong: 8th cycle was thought cut off). Corrected after viewing the last frames (arms down by 7.47 s). Correction was made after seeing one 8-rep system output, so this count is not blind."
+    },
+    {
+      "id": "ants_no_person",
+      "clip": "jj_ants",
+      "start_ms": 0,
+      "end_ms": null,
+      "expected_reps": 0,
+      "note": "failure case: no person in view, all samples must be unassessable"
+    }
+  ]
+}
