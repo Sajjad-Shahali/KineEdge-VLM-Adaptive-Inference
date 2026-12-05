@@ -1,0 +1,44 @@
+:root{--paper:#ebe8df;--ink:#121110;--blue:#2430ff;--red:#ff4a1c;--acid:#e4ff3a;--white:#fbfaf6;
+--d:Anton,"Bahnschrift Condensed",Impact,"Arial Narrow",sans-serif;--b:Archivo,"Segoe UI",Arial,sans-serif;--m:"IBM Plex Mono","Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-snap-type:y proximity}
+body{background:var(--paper);color:var(--ink);font:18px/1.5 var(--b)}
+h1,h2{font-family:var(--d);font-weight:400;text-transform:uppercase;line-height:.92}
+h1{font-size:clamp(80px,19vw,280px)}h1 span{display:block}h1 span:last-child{color:var(--blue)}
+h2{font-size:clamp(38px,min(7vw,11vh),104px);max-width:14em}
+.kicker,.mono{font:600 12px/1.4 var(--m);letter-spacing:.18em;text-transform:uppercase}
+.kicker{display:inline-block;background:var(--ink);color:var(--paper);padding:4px 10px;margin-bottom:14px}
+.blue .kicker,.dark .kicker,.red .kicker{background:var(--acid);color:var(--ink)}
+#bar{position:fixed;top:0;left:0;height:6px;width:100%;background:var(--red);transform-origin:0 50%;transform:scaleX(0);z-index:60}
+#chap{position:fixed;top:14px;left:14px;z-index:60;font:600 12px var(--m);letter-spacing:.14em;text-transform:uppercase;background:var(--ink);color:var(--acid);padding:4px 10px}
+#nav{position:fixed;right:14px;top:12px;z-index:60;display:flex;gap:8px}
+#nav a,.btn{font:700 15px var(--b);color:var(--ink);background:var(--white);border:3px solid var(--ink);padding:8px 16px;text-decoration:none;display:inline-block;min-height:44px;box-shadow:4px 4px 0 var(--ink)}
+.btn.blue{background:var(--blue);color:var(--white)}
+:focus-visible{outline:4px solid var(--acid);outline-offset:3px;box-shadow:0 0 0 7px var(--ink)}
+section{min-height:100vh;scroll-snap-align:start;padding:84px clamp(20px,6vw,90px) 56px;display:flex;flex-direction:column;justify-content:center;position:relative}
+.blue{background:var(--blue);color:var(--white)}.dark{background:var(--ink);color:var(--paper)}.red{background:var(--red)}.acid{background:var(--acid)}
+.lead{max-width:34em;margin-top:18px;font-size:clamp(17px,2vw,22px)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,4vw,60px);margin-top:24px;max-width:1100px}
+.actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px;max-width:1150px}
+.panel{border:3px solid var(--ink);background:var(--white);color:var(--ink);padding:16px;box-shadow:8px 8px 0 var(--ink)}
+.panel b{font:400 clamp(26px,3vw,40px)/1 var(--d);text-transform:uppercase;display:block;margin-bottom:8px}
+.panel svg{width:100%;height:90px;margin-top:8px}
+.flow{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-top:26px;max-width:1200px}
+.node{border:3px solid var(--paper);padding:12px 16px;min-width:140px;font:600 13px/1.4 var(--m)}
+.node b{display:block;font:400 26px/1 var(--d);text-transform:uppercase;margin-bottom:4px}
+.node.cheap{background:var(--acid);color:var(--ink);border-color:var(--acid)}
+.node.vlm{border-style:dashed;color:var(--acid)}
+.arrow{align-self:center;font:700 26px var(--m)}
+table{border-collapse:collapse;background:var(--white);color:var(--ink);font:400 13px/1.4 var(--m);margin-top:18px;max-width:1150px;width:100%}
+th,td{border:2px solid var(--ink);padding:6px 9px;text-align:left}th{background:var(--ink);color:var(--acid)}
+.figs{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.fig{background:var(--ink);color:var(--acid);padding:8px 16px}
+.fig b{font:400 clamp(34px,5vw,64px)/1 var(--d);display:block}
+.fig small{font:600 11px var(--m);color:var(--paper);letter-spacing:.08em;text-transform:uppercase}
+.note{font:400 13px/1.5 var(--m);margin-top:14px;max-width:60em}
+.huge{font:400 clamp(44px,9vw,140px)/.92 var(--d);text-transform:uppercase}
+#evidence{overflow-x:auto;max-width:100%}section{min-width:0}
+@media(max-width:800px){.cols,.trio{grid-template-columns:1fr}#nav a{padding:6px 10px}h2{font-size:42px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;scroll-snap-type:none}*{transition:none!important;animation:none!important}}
+@media print{#bar,#nav,#chap{display:none}section{min-height:0;page-break-inside:avoid}}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KineEdge — the story</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/static/story.css"></head>
+<body>
+<div id="bar"></div><div id="chap">00 Opening</div>
+<nav id="nav" aria-label="Story navigation"><a href="/">Studio ↗</a><a href="#c0" id="prev">Prev</a><a href="#c1" id="next">Next</a></nav>
+<main>
+<section id="c0" data-ch="00 Opening">
+  <span class="kicker">CaLLMe Champ · Health</span>
+  <h1><span>Kine</span><span>Edge.</span></h1>
+  <p class="lead"><b>Smarter movement. Smaller models.</b> A local AI prototype for practising a personally demonstrated movement.</p>
+  <div class="actions"><a class="btn blue" href="/">Open live studio</a><a class="btn" href="#c1">See how it works</a></div>
+</section>
+<section id="c1" class="blue" data-ch="01 The problem">
+  <span class="kicker">01 The problem</span>
+  <h2>A video shows the movement. It does not see yours.</h2>
+  <div class="cols"><p>Someone practising alone after being shown a movement has a static reference and no comparison against what they actually do.</p>
+  <p>KineEdge is a prototype for one front-view arm raise. It describes what a camera observed against the person's own saved reference. It makes no claim about outcomes, safety or diagnosis.</p></div>
+</section>
+<section id="c2" data-ch="02 Teach / Repeat">
+  <span class="kicker">02 Teach / Repeat</span>
+  <h2>Learn a reference. Not a new model.</h2>
+  <div class="trio">
+    <div class="panel"><b>01 Reference</b>Demonstrate once. A pose model extracts the arm-to-torso angle over time and the app stores that trajectory.
+      <svg viewBox="0 0 200 90" role="img" aria-label="Schematic: one smooth raise and return curve"><title>schematic</title><path d="M5 80 C50 80 60 10 100 10 S150 80 195 80" fill="none" stroke="#121110" stroke-width="5"/></svg><span class="mono">schematic</span></div>
+    <div class="panel"><b>02 Practise</b>The same engine counts completed raise-and-return cycles from a live camera or a replayed video.</div>
+    <div class="panel"><b>03 Compare</b>Peak, range, duration and a time-normalised trajectory difference, all relative to your own reference. No percentage score.</div>
+  </div>
+  <div class="actions"><a class="btn blue" href="/">Try it in the studio</a></div>
+</section>
+<section id="c3" class="dark" data-ch="03 The engine">
+  <span class="kicker">03 The engine</span>
+  <h2>The right model for each job.</h2>
+  <div class="flow" role="list">
+    <div class="node cheap" role="listitem"><b>Camera</b>frames</div><span class="arrow" aria-hidden="true">→</span>
+    <div class="node cheap" role="listitem"><b>Scheduler</b>motion triggers pose</div><span class="arrow" aria-hidden="true">→</span>
+    <div class="node cheap" role="listitem"><b>Pose</b>MediaPipe, CPU</div><span class="arrow" aria-hidden="true">→</span>
+    <div class="node cheap" role="listitem"><b>Geometry</b>angle, reps, match</div><span class="arrow" aria-hidden="true">→</span>
+    <div class="node cheap" role="listitem"><b>Feedback</b>or abstain</div>
+  </div>
+  <div class="flow"><div class="node vlm" id="vlmNode"><b>Local VLM</b><span id="vlmState">checking…</span></div></div>
+  <p class="note" id="engineNote">The vision-language model runs only when tracking stays unreliable or on request, on a single keyframe. It describes framing and never changes a measurement.</p>
+</section>
+<section id="c4" class="acid" data-ch="04 Evidence">
+  <span class="kicker">04 Evidence</span>
+  <h2>Measure it. Don't assume it.</h2>
+  <div id="evidence" aria-live="polite">Loading results…</div>
+</section>
+<section id="c5" class="red" data-ch="05 Failure case">
+  <span class="kicker">05 Failure case · local</span>
+  <h2>Can't see it? Don't score it.</h2>
+  <div class="cols"><p id="failText">Loading…</p>
+  <p>KineEdge processes frames on this computer through a loopback-only server and does not save them. LM Studio, which runs the vision model, keeps its own server log of requests; in the log checked during development the image data was truncated to a few characters, while prompts and replies were recorded. Offline operation is reported only from the recorded test in the release report, never from a status icon.</p></div>
+</section>
+<section id="c6" data-ch="06 Close">
+  <span class="kicker">06 Close</span>
+  <div class="huge">Your movement.<br>Your device.</div>
+  <p class="lead">Exercise videos and camera-based commercial tools already exist. The proposed difference here is a personal reference, adaptive pose scheduling and abstention. One movement, one view, prototype, no clinical validation.</p>
+  <p class="note" id="vlmClose"></p>
+  <div class="actions"><a class="btn blue" href="/">Open KineEdge Studio</a></div>
+  <p class="note">Clip credit: “Jumping Jacks” (Wikimedia Commons, CC BY 3.0) and “The 6-Minute Sweat Workout. Jumping Jacks” (CC BY 3.0); ant footage CC0. Used as public technical test inputs.</p>
+</section>
+</main>
+<script src="/static/common.js"></script>
+<script src="/static/story.js"></script>
+</body></html>
