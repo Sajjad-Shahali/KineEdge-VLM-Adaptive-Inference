@@ -4,10 +4,13 @@
 
 **A full-body pose coach that watches you, and speaks. Running locally.**
 
-[![KineEdge presentation](media/kineedge-presentation.gif)](media/kineedge-presentation.mp4)
+### ▶ [Open the live presentation](https://sajjad-shahali.github.io/kineedge-showcase/)
 
-▶ [Watch the presentation in full quality (MP4, 55 s)](media/kineedge-presentation.mp4) · [Open the interactive deck](presentation/KineEdge_Presentation.html)
+[![KineEdge presentation](media/kineedge-presentation.gif)](https://sajjad-shahali.github.io/kineedge-showcase/)
 
+[Watch the video (MP4, 55 s)](media/kineedge-presentation.mp4) · [Deck source](presentation/KineEdge_Presentation.html)
+
+[![Live demo](https://img.shields.io/badge/Live%20demo-GitHub%20Pages-2ea44f?logo=github&logoColor=white)](https://sajjad-shahali.github.io/kineedge-showcase/)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688?logo=fastapi&logoColor=white)
 ![MediaPipe](https://img.shields.io/badge/MediaPipe-0.10.21-0097A7?logo=google&logoColor=white)
