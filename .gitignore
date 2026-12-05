@@ -1,0 +1,12 @@
+.venv/
+local_data/
+*.task
+*.mp4
+*.mov
+*.MOV
+__pycache__/
+.pytest_cache/
+.env
+*.pyc
+/docs
+!media/*.mp4
