@@ -252,11 +252,6 @@ def coach_page():
     return FileResponse(WEB / "coach.html")
 
 
-@app.get("/arm")
-def index():
-    return FileResponse(WEB / "index.html")
-
-
 @app.get("/story")
 def story():
     return FileResponse(WEB / "story.html")
