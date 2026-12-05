@@ -18,7 +18,9 @@ from fastapi.concurrency import run_in_threadpool
 
 from . import vlm
 from .features import angle_between
+from .framing import body_baseline
 from .pose import ROOT, PoseBackend
+from .scheduler import MotionMeter, Scheduler, SchedulerConfig
 
 router = APIRouter(prefix="/api/coach")
 STORE = ROOT / "local_data" / "coach_poses.json"
@@ -33,6 +35,9 @@ for side, (sh, el, wr, hp, kn, an) in {"left": (11, 13, 15, 23, 25, 27), "right"
     JOINTS[f"{side} hip"] = (sh, hp, kn, 18, f"open your {side} hip more", f"bend more at your {side} hip")
     JOINTS[f"{side} knee"] = (hp, kn, an, 18, f"straighten your {side} knee", f"bend your {side} knee more")
 LEAN_TOL = 9
+CFG = SchedulerConfig()
+STEP_BACK = "step back so your whole body is in the picture"
+framing = vlm.VLMWorker()  # asks the local model why the body cannot be seen
 
 
 def measure(landmarks, w: int, h: int) -> dict:
@@ -52,11 +57,18 @@ def measure(landmarks, w: int, h: int) -> dict:
     return out
 
 
+def visible(target: dict | None, now: dict) -> bool:
+    """Enough joints in view to assess; otherwise the coach abstains."""
+    if target is None:
+        return len(now) >= 3
+    return len([k for k in target if k in now]) >= max(3, int(0.6 * len(target)))
+
+
 def differences(target: dict, now: dict):
     """Return (closeness 0-100, matched, cues sorted worst first)."""
+    if not visible(target, now):
+        return 0, False, [STEP_BACK]
     shared = [k for k in target if k in now]
-    if len(shared) < max(3, int(0.6 * len(target))):
-        return 0, False, ["step back so your whole body is in the picture"]
     cues, errors = [], []
     for k in shared:
         d = target[k] - now[k]
@@ -127,12 +139,18 @@ class State:
         self.lock = threading.Lock()
         self.advice_lock = threading.Lock()
         self.t = 0
+        self.mode = "adaptive"
         self.reset()
 
     def reset(self):
         self.step, self.reps, self.hold_since, self.armed = 0, 0, None, True
         self.frame, self.angles, self.cues = None, {}, []
         self.said: list[str] = []
+        self.motion, self.scheduler = MotionMeter(CFG.pixel_delta), Scheduler(self.mode, CFG)
+        self.landmarks, self.last, self.ok = [], None, True
+        self.lost_since, self.asked, self.context = None, False, None
+        self.frames = self.pose_calls = 0
+        framing.forget("coach")
 
 
 def load() -> list[dict]:
@@ -151,7 +169,49 @@ def store():
 S = State()
 
 
-def _frame(data: bytes) -> dict:
+def _context(img, t: int) -> dict | None:
+    """After tracking stays lost, send one keyframe to the local model; rules answer if it cannot."""
+    if S.lost_since is None or t - S.lost_since < CFG.reacquire_ms:
+        return None
+    if not S.asked:
+        S.asked = framing.request("coach", img, vlm.BODY, "tracking_lost", t)["status"] not in ("busy", "cooldown")
+    result = framing.get("coach")
+    if result["status"] == "ok":
+        return {"status": "ok", "source": result.get("model"), "explanation": result["explanation"],
+                "observation": result.get("observation", ""), "latency_ms": result.get("latency_ms")}
+    if result["status"] in ("pending", "busy", "cooldown", "idle"):
+        return {"status": "pending", "source": None, "explanation": "Asking the local model why I cannot see you."}
+    category = body_baseline(img, S.landmarks)
+    return {"status": "ok", "source": "rules", "explanation": vlm.BODY_EXPLANATIONS[category]}
+
+
+def _assess(target) -> dict:
+    """Score a fresh pose result and advance holds and repetitions."""
+    out = {"closeness": None, "matched": False, "cues": [], "hold": 0.0}
+    if target is None:
+        return out
+    closeness, matched, cues = differences(target, S.angles)
+    S.cues = cues
+    now = time.monotonic() * 1000
+    if not matched:
+        S.hold_since = None
+        if closeness < 65:
+            S.armed = True
+    elif S.armed:
+        S.hold_since = S.hold_since or now
+        out["hold"] = min(1.0, (now - S.hold_since) / HOLD_MS)
+        if now - S.hold_since >= HOLD_MS:
+            out["reached"] = True
+            S.hold_since = None
+            if S.step == len(S.poses) - 1:
+                S.reps += 1
+            S.armed = len(S.poses) > 1  # a single pose must be left before it counts again
+            S.step = (S.step + 1) % len(S.poses)
+    out.update(closeness=closeness, matched=matched, cues=cues)
+    return out
+
+
+def _frame(data: bytes, force: bool = False) -> dict:
     img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
     if img is None:
         raise HTTPException(400, "body must be a JPEG")
@@ -159,30 +219,34 @@ def _frame(data: bytes) -> dict:
         if S.backend is None:
             S.backend = PoseBackend()
         S.t = max(S.t + 1, int(time.monotonic() * 1000))
-        landmarks = S.backend.infer(img, S.t)
-        h, w = img.shape[:2]
-        S.frame, S.angles = img, measure(landmarks, w, h)
-        out = {"landmarks": landmarks or [], "joints": len(S.angles), "poses": len(S.poses), "step": S.step,
-               "reps": S.reps, "closeness": None, "matched": False, "cues": [], "hold": 0.0}
-        if S.poses:
-            closeness, matched, cues = differences(S.poses[S.step]["angles"], S.angles)
-            S.cues = cues
-            now = time.monotonic() * 1000
-            if not matched:
-                S.hold_since = None
-                if closeness < 65:
-                    S.armed = True
-            elif S.armed:
-                S.hold_since = S.hold_since or now
-                out["hold"] = min(1.0, (now - S.hold_since) / HOLD_MS)
-                if now - S.hold_since >= HOLD_MS:
-                    out["reached"] = True
-                    S.hold_since = None
-                    if S.step == len(S.poses) - 1:
-                        S.reps += 1
-                    S.armed = len(S.poses) > 1  # a single pose must be left before it counts again
-                    S.step = (S.step + 1) % len(S.poses)
-            out.update(closeness=closeness, matched=matched, cues=cues, step=S.step, reps=S.reps)
+        S.frames += 1
+        # cheap motion check on every frame decides whether the pose model is worth running
+        motion = S.motion.update(img)
+        run = force or S.last is None
+        due = S.scheduler.decide(S.t, motion, S.ok, S.hold_since is not None)
+        run = run or due
+        if run:
+            S.landmarks = S.backend.infer(img, S.t) or []
+            h, w = img.shape[:2]
+            S.angles = measure(S.landmarks, w, h)
+            S.pose_calls += 1
+            target = S.poses[S.step]["angles"] if S.poses else None
+            S.ok = visible(target, S.angles)
+            S.last = _assess(target)
+        S.frame = img
+        if S.ok or force or not S.poses:
+            if S.lost_since is not None:
+                framing.forget("coach")
+            S.lost_since, S.asked = None, False
+        elif S.lost_since is None:
+            S.lost_since = S.t
+        S.context = _context(img, S.t)
+        out = {**S.last, "landmarks": S.landmarks, "joints": len(S.angles), "poses": len(S.poses), "step": S.step,
+               "reps": S.reps, "pose_ran": run, "tracking": "usable" if S.ok else "lost", "context": S.context,
+               "scheduler": {"mode": S.scheduler.mode, "state": S.scheduler.state, "target_hz": S.scheduler.target_hz()},
+               "frames": S.frames, "pose_calls": S.pose_calls}
+        if not run:
+            out.pop("reached", None)  # an event is reported once, never replayed on a skipped frame
         return out
 
 
@@ -251,7 +315,7 @@ async def scan(t: int, request: Request):
 
 
 def _scan(t: int, data: bytes):
-    _frame(data)
+    _frame(data, force=True)  # reading a video: every sampled frame matters
     with S.lock:
         if t == 0:
             S.scan = []
@@ -271,6 +335,17 @@ def scan_finish():
         S.reset()
         store()
     return _public()
+
+
+@router.post("/scheduler")
+def set_scheduler(mode: str):
+    if mode not in ("adaptive", "fixed"):
+        raise HTTPException(400, "mode must be adaptive or fixed")
+    with S.lock:
+        S.mode = mode
+        S.motion, S.scheduler = MotionMeter(CFG.pixel_delta), Scheduler(mode, CFG)
+        S.frames = S.pose_calls = 0
+    return {"mode": mode}
 
 
 @router.post("/restart")
@@ -306,6 +381,11 @@ def advice():
         fallback = (S.cues[0].split(" (")[0].capitalize() + ".") if S.cues else "Great, hold that pose."
         started = time.perf_counter()
         try:
+            if not S.ok:  # nothing to coach while the body is not visible; the framing check owns the model then
+                why = S.context["explanation"] + " " if S.context and S.context["status"] == "ok" else ""
+                S.said = (S.said + [why + fallback])[-5:]
+                return {"say": why + fallback, "source": "framing check" if why else "rules", "sensor": sensor,
+                        "image": _url(pair), "latency_ms": round((time.perf_counter() - started) * 1000)}
             model = vlm.find_model()
             body = vlm._http(vlm.check_loopback(vlm.BASE_URL) + "/chat/completions", {
                 "model": model, "temperature": 0.4, "max_tokens": 60, "reasoning_effort": "none",

@@ -33,6 +33,8 @@ header,main{max-width:1500px}
 <div class="coachline" id="coach" aria-live="polite">Your coach will speak here.</div>
 <div class="panel"><span class="kicker">Target poses (one = stretch, several = routine)</span><div class="poses" id="poses"></div></div>
 <div class="panel"><span class="kicker">Live joint check</span><ul id="cues"><li>No target yet.</li></ul></div>
+<div class="panel" id="contextPanel" hidden><span class="kicker">Why can’t it see you?</span><p id="context" aria-live="polite"></p><p class="tag" id="contextMeta"></p></div>
+<div class="panel"><span class="kicker">When to run the pose model</span><select id="schedMode"><option value="adaptive">Adaptive: slow down when still</option><option value="fixed">Fixed: always full rate</option></select><p class="tag" id="sched">Waiting for frames.</p></div>
 <div class="panel"><span class="kicker">What Qwen sees: target | you</span><img id="pair" hidden alt="Target pose beside current frame, as sent to the model"><p class="tag" id="meta"></p></div>
 </section></div></main>
 <script src="/static/common.js"></script><script src="/static/coach.js"></script></body></html>
