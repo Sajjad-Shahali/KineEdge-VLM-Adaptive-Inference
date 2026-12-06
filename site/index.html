@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KineEdge — Movement, understood.</title>
+<meta name="description" content="KineEdge: resource-aware, on-device movement assistance. caLLMe Champ 2026, Health & Accessibility track.">
+<link rel="icon" href="data:,">
+<style>
+:root{--paper:#ebe8df;--ink:#121110;--blue:#2430ff;--red:#ff4a1c;--acid:#e4ff3a;--white:#fbfaf6;
+--d:Anton,Impact,"Haettenschweiler","Arial Narrow Bold",sans-serif;--b:Archivo,"Segoe UI",Arial,sans-serif;--m:"IBM Plex Mono",Consolas,"Cascadia Mono",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scrollbar-color:var(--ink) var(--paper)}
+body{background:var(--paper);color:var(--ink);font:17px/1.45 var(--b);overflow-x:clip}
+body::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.18;mix-blend-mode:multiply;
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,h3{font-family:var(--d);font-weight:400;text-transform:uppercase;line-height:.94;letter-spacing:.005em}
+h2{font-size:clamp(34px,min(6.2vw,9.6vh),104px)}
+h3{font-size:clamp(20px,min(2.4vw,3.8vh),38px)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:4px solid var(--red);outline-offset:2px}
+
+/* chrome */
+#bar{position:fixed;top:0;left:0;height:6px;width:100%;background:var(--red);transform-origin:0 50%;transform:scaleX(0);z-index:70}
+#chap{position:fixed;top:14px;left:14px;z-index:70;font:600 12px var(--m);letter-spacing:.14em;text-transform:uppercase;background:var(--ink);color:var(--acid);padding:6px 10px;max-width:44vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tools{position:fixed;top:12px;right:14px;z-index:70;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#tools button,.btn{font:600 12px var(--m);letter-spacing:.08em;text-transform:uppercase;background:var(--white);color:var(--ink);border:2px solid var(--ink);padding:5px 10px;box-shadow:3px 3px 0 var(--ink)}
+#tools button:active,.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+#tools button[aria-pressed="true"],.btn[aria-pressed="true"]{background:var(--acid)}
+#timer{display:none;font:600 14px var(--m);background:var(--ink);color:var(--acid);padding:6px 10px}
+#timer.over{background:var(--red);color:var(--ink)}
+#count{position:fixed;right:14px;bottom:12px;z-index:70;font:600 11px var(--m);background:var(--ink);color:var(--paper);padding:4px 8px}
+#menu{position:fixed;inset:0;z-index:80;background:var(--ink);color:var(--paper);display:none;padding:60px 6vw;overflow:auto}
+#menu.open{display:block}
+#menu ol{list-style:none;columns:2 340px;column-gap:40px;margin-top:24px}
+#menu li button{display:flex;gap:14px;width:100%;text-align:left;background:none;border:0;border-top:2px solid #ffffff33;padding:12px 0;font:400 28px/1 var(--d);text-transform:uppercase}
+#menu li button:hover{color:var(--acid)}
+#menu li b{font:600 12px var(--m);color:var(--acid);padding-top:8px}
+#menu p{font:400 13px/1.7 var(--m);margin-top:24px;opacity:.8}
+
+/* scenes */
+.scene{position:relative;height:210vh}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:56px 24px 34px;text-align:center;isolation:isolate}
+.blue{background:var(--blue);color:var(--white)}.red{background:var(--red);color:var(--ink)}.dark{background:var(--ink);color:var(--paper)}.acid{background:var(--acid);color:var(--ink)}.pap{background:var(--paper)}
+.kicker{font:600 12px var(--m);letter-spacing:.2em;text-transform:uppercase;display:inline-block;background:var(--ink);color:var(--paper);padding:4px 10px;margin-bottom:1.4vh}
+.dark .kicker,.blue .kicker{background:var(--acid);color:var(--ink)}
+.say{max-width:900px;margin-top:1.8vh;font-size:clamp(15px,min(1.7vw,2.7vh),23px);min-height:2.9em}
+.fine{font:400 clamp(12px,1.8vh,15px)/1.45 var(--m);max-width:980px;margin-top:1.2vh;opacity:.85}
+.ghost{position:absolute;left:0;top:50%;z-index:-1;white-space:nowrap;pointer-events:none;font:400 clamp(180px,34vw,520px)/1 var(--d);text-transform:uppercase;color:transparent;-webkit-text-stroke:2px currentColor;opacity:.1;transform:translate(calc((var(--gp,0) - .5) * -60vw),-50%)}
+.card{background:var(--white);color:var(--ink);border:3px solid var(--ink);box-shadow:7px 7px 0 var(--ink);padding:12px 16px;text-align:left}
+.dark .card{box-shadow:7px 7px 0 var(--acid)}
+.stamp{display:inline-block;font:400 clamp(18px,min(2.6vw,4vh),40px)/1 var(--d);border:.09em solid currentColor;padding:.1em .28em;outline:2px solid currentColor;outline-offset:4px;text-transform:uppercase;letter-spacing:.02em}
+.badge{display:inline-block;font:600 10px var(--m);letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border:2px solid currentColor;vertical-align:middle}
+.badge.implemented{background:var(--acid);color:var(--ink);border-color:var(--ink)}
+.badge.in_progress{background:var(--blue);color:var(--white);border-color:var(--ink)}
+.badge.proposed{border-style:dashed}
+.badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:1.4vh}
+svg{display:block;overflow:visible}
+svg text{font-family:var(--m);font-weight:600;fill:currentColor}
+svg .dt{font-family:var(--d);font-weight:400;text-transform:uppercase}
+.fig{width:min(1180px,100%);height:auto;max-height:52vh}
+#archFig{max-height:47vh}#edgeFig{max-height:33vh}
+.rv{transition:opacity .35s,transform .45s cubic-bezier(.2,1.4,.4,1)}
+.rv.off{opacity:.1;transform:translateY(14px)}
+g.rv.off{transform:none}
+
+/* hero */
+.hero{height:160vh}.hero .pin{padding-bottom:96px}
+.hero h1{font-size:clamp(84px,min(20vw,29vh),300px);line-height:.88;text-align:left}
+.hero h1 span{display:block}.hero h1 span:last-child{color:var(--blue)}
+.heroRow{display:flex;align-items:center;justify-content:center;gap:clamp(10px,5vw,90px);width:100%}
+.heroRow svg{height:min(60vh,520px);width:auto;max-width:36vw}
+.tag{font:400 clamp(22px,min(3.2vw,5vh),50px)/1.05 var(--d);text-transform:uppercase;margin-top:2vh}
+.tag mark{background:var(--acid);padding:0 .15em}
+.cue{position:absolute;bottom:50px;right:9vw;font:600 12px var(--m);letter-spacing:.2em;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(8px)}}
+.ticker{position:absolute;bottom:0;left:0;width:100%;overflow:hidden;background:var(--ink);color:var(--acid);font:600 14px var(--m);white-space:nowrap;padding:10px 0;text-align:left}
+.ticker div{display:inline-block;animation:run 40s linear infinite}
+@keyframes run{to{transform:translateX(-50%)}}
+.hero #count{display:none}
+
+/* layouts */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2.6vw,40px);width:min(1180px,100%);margin-top:2.4vh;text-align:left}
+.two>*{min-width:0}
+.screen{border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);background:var(--white);color:var(--ink);text-align:left}
+.screen header{display:flex;justify-content:space-between;gap:8px;background:var(--ink);color:var(--paper);font:600 11px var(--m);letter-spacing:.12em;text-transform:uppercase;padding:7px 12px}
+.screen svg{width:100%;height:min(34vh,330px)}
+.screen footer{border-top:3px solid var(--ink);padding:9px 12px;font:600 clamp(11px,1.9vh,14px)/1.4 var(--m);min-height:3.9em}
+
+/* teach */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(8px,1.2vw,18px);width:min(1180px,100%);margin-top:2.2vh}
+.step{border:3px solid var(--ink);background:var(--white);color:var(--ink);padding:8px 10px;text-align:left;transition:.3s}
+.step b{display:block;font:400 clamp(16px,min(1.8vw,3vh),28px)/1 var(--d);text-transform:uppercase}
+.step span{display:block;font:400 clamp(10px,1.6vh,12px)/1.35 var(--m);margin-top:4px}
+.step.off{opacity:.35}
+.step.cur{background:var(--acid);transform:translateY(-6px) rotate(-1deg);box-shadow:6px 6px 0 var(--ink)}
+
+/* sim */
+.simwrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,28px);width:min(1180px,100%);margin-top:1.8vh}
+.lane{border:3px solid var(--ink);background:var(--white);color:var(--ink);padding:10px 14px;text-align:left;box-shadow:7px 7px 0 var(--ink);min-width:0}
+.lane.k{background:var(--acid)}
+.lane .top{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.lane .top svg{height:min(20vh,170px);width:auto;flex:none}
+.lane .num{font:400 clamp(44px,min(6vw,10vh),104px)/1 var(--d);display:block;font-variant-numeric:tabular-nums}
+.lane small{font:600 11px var(--m);letter-spacing:.1em;text-transform:uppercase;display:block}
+.lane canvas{width:100%;height:min(8vh,66px);display:block;border:2px solid var(--ink);margin-top:8px;background:var(--white)}
+.simctl{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:2vh;font:600 12px var(--m);text-transform:uppercase;letter-spacing:.08em}
+.simctl input{accent-color:var(--ink);width:200px;vertical-align:middle}
+.simres{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:1.6vh}
+.simres strong{font:400 clamp(40px,min(5.4vw,9vh),92px)/1 var(--d);font-weight:400}
+
+/* VLM */
+.tabs{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:2vh}
+.contract{display:flex;flex-direction:column;gap:12px;min-width:0}
+.contract .card{padding:10px 14px;font-size:clamp(12px,2vh,15px)}
+.contract .card b{display:block;font:600 11px var(--m);letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+code{font-family:var(--m);font-size:.9em;background:var(--ink);color:var(--acid);padding:1px 6px;display:inline-block;margin:1px}
+
+/* evidence */
+.ev{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr) minmax(0,1fr);gap:clamp(12px,1.8vw,26px);width:min(1280px,100%);margin-top:2vh;text-align:left;align-items:stretch}
+.hero-num{display:flex;flex-direction:column;justify-content:center;gap:10px}
+.hero-num .v{font:400 clamp(52px,min(8vw,14vh),150px)/.92 var(--d);text-transform:uppercase}
+.hero-num .v.nm{font-size:clamp(34px,min(4.6vw,8vh),80px)}
+.hero-num .l{font:600 12px/1.5 var(--m)}
+.metric{margin-bottom:1.1vh}
+.metric h4{font:600 clamp(12px,1.8vh,15px) var(--m);text-transform:uppercase;letter-spacing:.08em;display:flex;justify-content:space-between;gap:8px}
+.metric h4 em{font-style:normal;background:var(--ink);color:var(--acid);padding:0 6px;white-space:nowrap}
+.metric h4 em.worse{background:var(--red);color:var(--ink)}
+.brow{display:grid;grid-template-columns:20px 1fr 128px;gap:8px;align-items:center;margin-top:2px;font:600 clamp(11px,1.8vh,15px)/1.3 var(--m)}
+.trk{height:clamp(10px,1.9vh,17px);border:2px solid var(--ink);position:relative;background:var(--white)}
+.trk i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);transition:width .7s cubic-bezier(.2,1,.3,1)}
+.brow.B .trk i{background:var(--blue)}.brow.C .trk i{background:var(--red)}
+.trk.null{border-style:dashed;background:repeating-linear-gradient(135deg,transparent 0 6px,#12111022 6px 12px)}
+.brow .val{text-align:right;white-space:nowrap}
+.brow .val.nm{font-size:10.5px;opacity:.7}
+.legend{font:600 11px/1.9 var(--m);margin-top:1vh}
+.legend i{display:inline-block;width:12px;height:12px;border:2px solid var(--ink);vertical-align:-2px;margin-right:6px}
+.plot{width:100%;height:auto;max-height:36vh}
+
+table{border-collapse:collapse;width:100%;font:600 clamp(10px,1.65vh,13px)/1.25 var(--m);text-align:left}
+th,td{border:2px solid var(--ink);padding:clamp(2px,.55vh,6px) 8px}
+th{background:var(--ink);color:var(--acid);text-transform:uppercase;letter-spacing:.08em}
+td{background:var(--white);color:var(--ink)}
+td.nm{opacity:1;color:#12111099;font-size:.82em}
+.full{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(14px,2.4vw,34px);width:min(1280px,100%);margin-top:1.8vh;text-align:left;align-items:start}
+.lim{display:grid;grid-template-columns:34px 1fr;gap:8px;border-top:3px solid var(--ink);padding:clamp(4px,.9vh,9px) 0;font-size:clamp(11px,1.8vh,14px);line-height:1.35}
+.lim b{font:400 22px/1 var(--d);color:var(--red)}
+.tblscroll{max-width:100%;overflow:auto}
+
+/* diff */
+.diff{width:min(1180px,100%);margin-top:2.2vh}
+.diff td,.diff th{padding:clamp(6px,1.35vh,13px) 14px;font-size:clamp(11px,1.9vh,15px)}
+.diff tr.us td{background:var(--acid)}
+.diff td:first-child{font:400 clamp(16px,2.8vh,24px)/1.05 var(--d);text-transform:uppercase}
+.pills{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:2.4vh}
+.pills span{border:3px solid var(--ink);background:var(--white);box-shadow:5px 5px 0 var(--ink);padding:7px 14px;font:400 clamp(16px,2.8vh,26px)/1.1 var(--d);text-transform:uppercase}
+
+/* demo */
+.demo h2{font-size:clamp(60px,min(13vw,22vh),230px)}
+.go{display:inline-block;font:400 clamp(24px,min(3.4vw,5.4vh),52px)/1 var(--d);text-transform:uppercase;text-decoration:none;background:var(--ink);color:var(--acid);border:4px solid var(--ink);box-shadow:10px 10px 0 var(--white);padding:.4em .8em;margin-top:3vh}
+.go:hover{transform:translate(3px,3px);box-shadow:5px 5px 0 var(--white)}
+.go[aria-disabled="true"]{background:transparent;color:var(--ink);border-style:dashed;box-shadow:none;cursor:not-allowed}
+.script{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:3.4vh;counter-reset:s}
+.script span{counter-increment:s;border:3px solid var(--ink);background:var(--white);padding:8px 14px;font:600 clamp(11px,1.9vh,14px) var(--m);text-transform:uppercase}
+.script span::before{content:counter(s) "  ";font:400 20px var(--d);color:var(--blue)}
+#video{margin-top:2.4vh;max-height:34vh;max-width:min(760px,100%);border:4px solid var(--ink);background:var(--ink)}
+
+/* close */
+.close{height:260vh}
+.close .pin{padding-top:40px}
+.stack{position:relative;width:100%;flex:1;display:grid;place-items:center}
+.stack>div{grid-area:1/1;transition:opacity .35s,transform .5s cubic-bezier(.2,1.3,.4,1);max-width:1400px}
+.stack>div.hide{opacity:0;transform:translateY(40px) scale(.96);pointer-events:none}
+.stack h2{font-size:clamp(48px,min(10vw,17vh),190px)}
+.stack h2 mark{background:var(--acid);color:var(--ink);padding:0 .12em}
+.final h2{font-size:clamp(80px,min(16vw,24vh),270px)}
+.final h2 span{color:var(--acid)}
+.meta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:3vh;font:600 13px var(--m)}
+.meta span,.meta a{border:2px solid currentColor;padding:6px 12px;color:inherit;overflow-wrap:anywhere}
+
+.flat{padding:80px 24px 60px;background:var(--ink);color:var(--paper)}
+.flat div{max-width:900px;margin:0 auto}
+.flat li{margin:10px 0 0 18px;font:400 13px/1.6 var(--m);overflow-wrap:anywhere}
+
+body.pitch [data-tech]{display:none}
+
+/* narrow */
+@media (max-width:860px){
+ .scene{height:auto}.pin{position:relative;height:auto;min-height:100svh;padding:90px 16px 50px}
+ .two,.simwrap,.ev,.full{grid-template-columns:minmax(0,1fr)}
+ .steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .heroRow{flex-direction:column}.heroRow svg{height:24vh}.hero h1{text-align:center}
+ .hero .pin{padding-bottom:100px}.cue{display:none}
+ .close .pin{height:100svh}.close{height:220vh}.close .pin{position:sticky}
+ #chap{display:none}
+ .fig{min-width:0}
+ .diff{display:block;overflow-x:auto}
+}
+/* reduced motion / static */
+.still .scene{height:auto!important}
+.still .pin{position:relative;height:auto;min-height:100svh}
+.still .ghost,.still .cue{display:none}
+.still .ticker div,.still .cue{animation:none}
+.still *{transition:none!important}
+.still .stack>div{grid-area:auto;opacity:1!important;transform:none!important;margin:5vh 0}
+.still .rv.off,.still .step.off{opacity:1;transform:none}
+@media print{#bar,#chap,#tools,#count,body::after{display:none}.scene{height:auto!important}.pin{position:relative;height:auto;break-inside:avoid}body.pitch [data-tech]{display:block}}
+/* merged storyboard scenes */
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.6vw,24px);width:min(1180px,100%);margin-top:2.6vh}
+.four .step b{margin-top:6px}.four .step span{font-size:clamp(11px,1.7vh,14px)}.four svg{width:100%;height:min(30vh,280px)}
+.four .step.off{opacity:.2}
+.two.big .card{font-size:clamp(13px,2vh,17px);padding:2vh 20px}.two.big ul{margin:1.2vh 0 0 18px}.two.big li{margin:.5vh 0}.two.big p{margin-top:1vh}
+.mhead{display:flex;gap:16px;align-items:center}.mhead svg{height:min(17vh,150px);width:auto;flex:none}.mhead .stamp{font-size:clamp(14px,2.4vh,22px);margin-top:1vh}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,2vw,28px);width:min(1180px,100%);margin-top:2.4vh;text-align:left}
+.three>*{min-width:0}.three .card{padding:2vh 16px;font-size:clamp(12px,1.9vh,15px)}.three small{font:600 11px var(--m);letter-spacing:.12em;text-transform:uppercase}
+.three pre{background:var(--ink);color:var(--acid);font:600 clamp(11px,1.8vh,14px)/1.5 var(--m);white-space:pre-wrap;padding:12px;margin:1.2vh 0;min-height:7.6em}
+.three.end{margin-top:2vh}.three.end h3{font-size:clamp(18px,3vh,28px);margin-bottom:.8vh}
+.final .three.end+.fine{margin-top:2vh}
+.wide{width:min(1180px,100%);margin-top:2vh}table.res{font-size:clamp(11px,1.9vh,15px)}
+#notes{position:fixed;left:14px;bottom:14px;z-index:75;max-width:min(520px,90vw);background:var(--white);color:var(--ink);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:12px 16px;font:500 14px/1.5 var(--b)}
+#notes[hidden]{display:none}
+@media (max-width:860px){.four{grid-template-columns:1fr 1fr}.three{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="pitch">
+<div id="bar"></div>
+<div id="chap"></div>
+<nav id="tools" aria-label="Presentation controls">
+  <span id="timer" role="timer">0:00</span>
+  <button id="bPitch" title="Jury pitch mode (M)">Pitch 3′</button>
+  <button id="bTech" title="Technical exploration mode (M)">Technical</button>
+  <button id="bDemo" title="Jump to demo (D)">Demo</button>
+  <button id="bEv" title="Jump to evidence (E)">Evidence</button>
+  <button id="bMenu" title="Chapters (C)" aria-expanded="false">☰</button>
+  <button id="bFull" title="Fullscreen (F)">⛶</button>
+</nav>
+<div id="count"></div>
+<aside id="notes" hidden aria-live="polite"></aside>
+<div id="menu" role="dialog" aria-label="Chapters">
+  <span class="kicker" style="background:var(--acid);color:var(--ink)">Chapters</span>
+  <ol id="menuList"></ol>
+  <p>→ ↓ Space PageDown: next · ← ↑ PageUp: back · Home / End · F fullscreen · M mode · D demo · E evidence · C chapters · T pitch timer · N presenter notes · Esc close</p>
+</div>
+
+<main>
+<!-- 1 OPENING -->
+<header class="scene hero" data-scene="hero" data-note="KineEdge is our Health Track prototype: a coach that watches you copy your own target pose and tells you out loud what to change. Everything runs on this laptop. It supports practice; it does not diagnose or prescribe." data-chap="00 · Opening" data-rest="0">
+ <div class="pin pap">
+  <div class="heroRow">
+   <div id="heroL">
+    <span class="kicker">caLLMe Champ 2026 · Health &amp; Accessibility</span>
+    <h1><span>Kine</span><span>Edge</span></h1>
+    <p class="tag">Your movement. Your intelligence.<br><mark>Your device.</mark></p>
+    <p class="fine">A full-body pose coach that watches you, and speaks. Running locally.<br>Full-body pose tracking · Local vision-language coach · Spoken feedback</p>
+   </div>
+   <svg id="heroSk" viewBox="0 0 360 520" role="img" aria-label="Animated schematic skeleton raising one arm"></svg>
+  </div>
+  <div class="cue">PRESS → OR SCROLL</div>
+  <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
+ </div>
+</header>
+
+<!-- 2 PROBLEM -->
+<section class="scene" data-scene="problem" data-note="A trainer video shows the stretch but cannot see whether you are doing it. We give feedback on observable differences without sending video to a cloud service." data-chap="01 · The human problem">
+ <div class="pin blue">
+  <div class="ghost" aria-hidden="true">ALONE ALONE</div>
+  <span class="kicker">The problem</span>
+  <h2>A video can show you.<br>It cannot see you.</h2>
+  <div class="two">
+   <div class="screen rv" id="pA">
+    <header><span>Today: exercise video</span><span>▶ playing</span></header>
+    <svg id="vidSk" viewBox="0 0 520 300" role="img" aria-label="A video demonstrator moves while the viewer is not observed"></svg>
+    <footer>Plays the same whatever you do.<br>It shows a movement. It never sees yours.</footer>
+   </div>
+   <div class="screen rv" id="pB">
+    <header><span>Goal: KineEdge</span><span>design mock</span></header>
+    <svg id="obsSk" viewBox="0 0 520 300" role="img" aria-label="Observed arm compared with a dashed personal reference"></svg>
+    <footer id="obsMsg" aria-live="off">Compares your body with <em>your</em> target pose, and says what to change.</footer>
+   </div>
+  </div>
+  <p class="say" id="probSay"></p>
+  <p class="fine">One specific need: someone practising a predefined exercise at home wants descriptive feedback without extra hardware or uploading video. Any pose you choose. It describes observable differences, not a medical verdict.</p>
+ </div>
+</section>
+
+<section class="scene" data-scene="workflow" data-chap="02 · Video to coach" data-note="Load a trainer video. The app reads it once and keeps the poses that are held still. Then start coaching: the camera turns on and judges you, never the video. A single stretch gives one pose with a hold timer; several poses become a routine." style="height:200vh">
+ <div class="pin pap">
+  <span class="kicker">The experience · from a trainer video to a spoken session</span>
+  <h2>Show it once.<br><span style="color:var(--blue)">Then copy it.</span></h2>
+  <div class="four"><div class="step rv"><svg id="wf0" viewBox="40 30 280 380" aria-hidden="true"></svg><b>1 Show</b><span>Choose a trainer video, or capture your own pose with a 5 second timer.</span></div><div class="step rv"><svg id="wf1" viewBox="40 30 280 380" aria-hidden="true"></svg><b>2 Find poses</b><span>Held positions are picked automatically, up to six. Remove any you do not want.</span></div><div class="step rv"><svg id="wf2" viewBox="40 30 280 380" aria-hidden="true"></svg><b>3 Copy</b><span>Your camera turns on. The target sits in the corner, mirrored to match you.</span></div><div class="step rv"><svg id="wf3" viewBox="40 30 280 380" aria-hidden="true"></svg><b>4 Listen</b><span>Closeness score, hold timer, reps and a spoken correction.</span></div></div>
+  <p class="fine">One held pose becomes a stretch with a hold timer. Several poses become a routine. Figures are schematic.</p>
+ </div>
+</section>
+
+<section class="scene" data-scene="studio" data-chap="03 · Inside the app" data-note="Point at the live skeleton, the closeness bar, the target picture in the corner and the coach sentence. Then the efficiency panel: it shows when the pose model runs, and the framing panel that appears when the body is out of view." style="height:200vh">
+ <div class="pin blue">
+  <span class="kicker">New in the app</span>
+  <h2>Full body.<br>Smart engine.</h2>
+  <div class="two big"><div class="card rv"><h3>Full-body coach</h3><ul><li>Arms, elbows, hips, knees and side lean compared with the target.</li><li>Skeleton overlay and a closeness percentage.</li><li>One pose is a stretch with a hold timer; several are a routine with reps.</li><li>Poses extracted from video, saved locally, removable.</li><li>Shows the exact image Qwen saw: target beside you.</li><li>Coaching read aloud by the local Windows voice.</li></ul></div><div class="card rv"><h3>Adaptive engine</h3><ul><li>A cheap motion check decides when the pose model runs: full rate when you move, about 4 Hz when you are still.</li><li>Switch to fixed rate on the page and watch the pose-run count.</li><li>Withholds assessment when joints are not visible: it asks you to step back.</li><li>After 2 s, local Qwen says why it cannot see you; rules answer if Qwen is down.</li></ul></div></div>
+  <p class="fine">The scheduler and framing check were first built and benchmarked in a single-arm prototype. The full-body coach has no accuracy or savings benchmark yet.</p>
+ </div>
+</section>
+
+<section class="scene" data-scene="models" data-chap="04 · Two models" data-note="MediaPipe measures: landmarks and joint angles on every frame, on the CPU. Qwen speaks: every few seconds it gets the target and current picture plus the measured differences, and turns them into one sentence. Neither decides clinical correctness." style="height:200vh">
+ <div class="pin pap">
+  <span class="kicker">Division of intelligence</span>
+  <h2>Two models.<br><span style="color:var(--blue)">Two different jobs.</span></h2>
+  <div class="two big"><div class="card rv"><div class="mhead"><svg id="mdQ" viewBox="40 30 280 380" aria-hidden="true"></svg><div><h3>Qwen3.5-4B</h3><span class="stamp">What should I say?</span></div></div><p>Vision-language model. Q4_K_M in LM Studio on the laptop GPU, asked about every 3.5 seconds while coaching.</p><ul><li>Sees the target pose beside the current frame.</li><li>Gets the measured joint differences as text.</li><li>Replies with one short coaching sentence, which is spoken.</li></ul></div><div class="card rv"><div class="mhead"><svg id="mdP" viewBox="40 30 280 380" aria-hidden="true"></svg><div><h3>MediaPipe</h3><span class="stamp">How did the body move?</span></div></div><p>Pose estimation. Extracts body landmarks; KineEdge math turns them into measurements.</p><ul><li>2D joint angles for arms, elbows, hips, knees and lean.</li><li>Match, hold and repetition detection.</li><li>Runs on the CPU (Pose Landmarker Lite).</li></ul></div></div>
+  <p class="fine">Comparison is 2D from the front: match the camera angle of the target. Neither model decides clinical correctness.</p>
+ </div>
+</section>
+
+<section class="scene" data-scene="handshake" data-chap="05 · The model handshake" data-note="This is one real exchange from our check: arms down against an arms-up target. Geometry produced the differences, Qwen turned them into a sentence in 463 milliseconds. If Qwen praises while a joint is still off, the measured correction is spoken instead." style="height:200vh">
+ <div class="pin dark">
+  <span class="kicker">How they collaborate</span>
+  <h2>Numbers in.<br><span style="color:var(--acid)">A spoken sentence out.</span></h2>
+  <p class="say">Geometry decides what is wrong. The vision-language model decides how to say it.</p>
+  <div class="three"><div class="card rv"><small>01 · Pose + geometry</small><h3>Measure</h3><pre>raise your right arm higher
+  (much, 137 degrees)
+raise your left arm higher
+  (much, 134 degrees)</pre><p>Real sensor output from one check.</p></div><div class="card rv"><small>02 · Qwen3.5-4B, local</small><h3>Phrase</h3><pre>“Raise your arms higher now!”
+463 ms</pre><p>Real reply to that input. One sample, not an average.</p></div><div class="card rv"><small>03 · Voice</small><h3>Speak</h3><pre id="say3">))) “Raise your arms
+    higher now!”</pre><p>Local Windows voice, so you can stand back from the screen. No praise while joints are off; if the model is down, the rule sentence is spoken.</p></div></div>
+  <p class="fine">The model never changes a measurement. The quality of its coaching sentences has not been scored.</p>
+ </div>
+</section>
+
+<!-- 5 ARCHITECTURE -->
+<section class="scene" data-scene="arch" data-note="MediaPipe measures: landmarks and joint angles on every frame, on the CPU. Qwen speaks: every few seconds it gets the target and current picture plus the measured differences, and turns them into one sentence. Neither decides clinical correctness." data-chap="06 · Architecture" style="height:240vh">
+ <div class="pin dark">
+  <div class="ghost" aria-hidden="true">ROUTE ROUTE</div>
+  <span class="kicker">Intelligent architecture</span>
+  <h2>The right model.<br><span style="color:var(--acid)">The right moment.</span></h2>
+  <svg class="fig" id="archFig" viewBox="0 0 1200 438" role="img" aria-label="Camera to motion detection to adaptive scheduler to pose estimation to features to reference comparison to feedback, with an uncertainty branch to abstention and an optional local vision-language model"></svg>
+  <p class="say" id="archSay"></p>
+  <p class="fine">Qwen gets the target picture, the current picture and the measured differences. Speech is the browser’s local Windows voice. The model never estimates angles, counts repetitions or judges safety.</p>
+ </div>
+</section>
+
+<!-- 6 SIMULATION -->
+<section class="scene" data-scene="sim" data-note="Illustration of the scheduling principle, not a result. The coach runs pose at 15 Hz when moving and 4 Hz at rest. Savings depend on how much of a session is rest." data-chap="07 · Adaptive inference" style="height:170vh">
+ <div class="pin pap">
+  <span class="kicker" style="background:var(--red);color:var(--ink)">Illustrative workload simulation · not experimental data</span>
+  <h2>AI that knows when to think.</h2>
+  <div class="simwrap">
+   <div class="lane">
+    <div class="top"><div><small>Fixed-rate baseline</small><span class="num" id="nF">0</span><small>simulated pose calls</small><small id="sF"></small></div><svg id="skF" viewBox="40 60 280 330" aria-hidden="true"></svg></div>
+    <canvas id="cF" width="800" height="70" aria-label="Fixed-rate processing pulses"></canvas>
+   </div>
+   <div class="lane k">
+    <div class="top"><div><small>Adaptive KineEdge</small><span class="num" id="nA">0</span><small>simulated pose calls</small><small id="sA"></small></div><svg id="skA" viewBox="40 60 280 330" aria-hidden="true"></svg></div>
+    <canvas id="cA" width="800" height="70" aria-label="Adaptive processing pulses"></canvas>
+   </div>
+  </div>
+  <div class="simctl">
+   <button class="btn" data-mode="auto" aria-pressed="true">Auto</button>
+   <button class="btn" data-mode="rest" aria-pressed="false">Force rest</button>
+   <button class="btn" data-mode="move" aria-pressed="false">Force move</button>
+   <label>Active share <input type="range" id="ratio" min="0" max="100" step="5" value="40"> <span id="ratioV"></span></label>
+   <button class="btn" id="simReset">Reset</button>
+   <button class="btn" id="simStep" hidden>Step 1 s</button>
+  </div>
+  <div class="simres"><strong id="simPct">—</strong><div style="text-align:left"><span class="stamp" style="font-size:20px">Simulated</span><p class="fine" id="simPolicy" style="margin-top:8px"></p></div></div>
+ </div>
+</section>
+
+<!-- 3 COMPUTE PROBLEM (tech) -->
+<section class="scene" data-scene="compute" data-note="Hypothesis behind adaptive scheduling." data-chap="08 · The compute problem" data-tech>
+ <div class="pin pap">
+  <span class="kicker">The computational problem</span>
+  <h2>Why think harder<br>than necessary?</h2>
+  <svg class="fig" id="frames" viewBox="0 0 1200 350" role="img" aria-label="Frames processed at fixed rate versus adaptively"></svg>
+  <p class="say" id="compSay"></p>
+  <p class="fine">Illustration of the hypothesis, not a measurement. Fewer pose calls does not by itself prove lower latency or energy: both must be measured.</p>
+ </div>
+</section>
+
+<!-- 4 TEACH & REPEAT -->
+<section class="scene" data-tech data-scene="teach" data-note="Single-arm prototype: teach one movement, then repeat it." data-chap="09 · Teach &amp; Repeat" style="height:240vh">
+ <div class="pin pap">
+  <span class="kicker">Teach &amp; Repeat <span class="badge" data-f="teachRepeat"></span></span>
+  <h2>One demonstration.<br><span style="color:var(--blue)">A personal reference.</span></h2>
+  <svg class="fig" id="teachFig" viewBox="0 0 1200 330" role="img" aria-label="Demonstration, landmarks, joint angle, saved reference and comparison"></svg>
+  <div class="steps" id="steps">
+   <div class="step"><b>1 Demonstrate</b><span>record a movement, or pick held poses from a video</span></div>
+   <div class="step"><b>2 Landmarks</b><span>local pose model finds the body joints</span></div>
+   <div class="step"><b>3 Geometry</b><span>2D angles: arms, elbows, hips, knees, lean</span></div>
+   <div class="step"><b>4 Save</b><span>small local files. No weights retrained</span></div>
+   <div class="step"><b>5 Repeat</b><span>match the pose, hold it, count reps</span></div>
+  </div>
+  <p class="fine">Schematic curves of the single-arm prototype, not recorded data. Matching a reference does not mean a movement is medically correct or safe.</p>
+ </div>
+</section>
+
+<!-- 7 SELECTIVE VLM (tech) -->
+<section class="scene" data-scene="vlm" data-note="If joints are missing we do not score. In our single-arm prototype’s no-person test: zero reps, no angle, and the model correctly said no person was visible. In the full-body coach you are asked to step back. Not a medical device." data-chap="10 · Robustness">
+ <div class="pin red">
+  <span class="kicker">Robustness · framing check <span class="badge" data-f="vlm"></span></span>
+  <h2>Can’t see it?<br>Don’t score it.</h2>
+  <div class="tabs" id="vTabs">
+   <button class="btn" data-v="0">1 · Normal movement</button>
+   <button class="btn" data-v="1">2 · Tracking uncertain</button>
+   <button class="btn" data-v="2">3 · Persistent ambiguity</button>
+   <button class="btn" id="vOff" aria-pressed="false">Kill the VLM</button>
+  </div>
+  <div class="two">
+   <div class="screen">
+    <header><span>Camera view</span><span>schematic</span></header>
+    <svg id="vFig" viewBox="0 0 520 300" role="img" aria-label="Skeleton whose arm becomes hidden behind an object"></svg>
+    <footer id="vMsg"></footer>
+   </div>
+   <div class="contract">
+    <div class="card"><b>Pose pipeline</b><span id="vPose"></span></div>
+    <div class="card"><b>Local VLM</b><span id="vVlm"></span></div>
+    <div class="card"><b>Allowed framing answers</b><code>no_obvious_issue</code><code>person_outside_frame</code><code>limb_cropped</code><code>insufficient_lighting</code><code>possible_obstruction</code><br>Schema-checked, time-limited, never overrides abstention.</div>
+    <div class="card"><b>One real coach exchange</b>Measured: raise both arms higher (137°, 134°). Qwen replied “Raise your arms higher now!” in 463 ms. Single sample; this slide itself runs no model.</div>
+   </div>
+  </div>
+  <p class="fine">Detect → abstain → recover. Compare with the person’s own reference; never prescribe or diagnose. Single-arm prototype, clip containing no person: 0 reps, no angle shown, framing check answered “person outside frame”.</p>
+ </div>
+</section>
+
+<!-- 8 DEMO -->
+<section class="scene demo" data-scene="demo" data-note="Switch to the running app: load a video, poses are saved, start coaching, copy the pose, hear the correction." data-chap="11 · Live demo" id="demo" data-rest="0" style="height:110vh">
+ <div class="pin acid">
+  <span class="kicker">KineEdge, running on this laptop</span>
+  <h2>Live<br>demo.</h2>
+ </div>
+</section>
+
+<!-- 9 EVIDENCE -->
+<section class="scene" data-scene="evidence" data-note="Say it plainly: adaptive saved nothing on continuous repetitions, and 62 percent of pose calls when nobody was in view. Counts matched in both modes. Our simple rules beat the model on framing, which is why geometry measures and the model only talks. Public clips, small sample, high-end laptop, no energy measurement." data-chap="12 · Evidence" id="evidence" style="height:200vh">
+ <div class="pin pap">
+  <span class="kicker">Experimental evidence · <span id="evStatus"></span></span>
+  <h2>Don’t claim it. <span style="color:var(--blue)">Measure it.</span></h2>
+  <div class="ev">
+   <div class="card hero-num" id="evHero"></div>
+   <div id="evBars"></div>
+   <div>
+    <h4 style="font:600 12px var(--m);text-transform:uppercase;letter-spacing:.08em">Quality vs workload</h4>
+    <svg class="plot" id="trade" viewBox="0 0 400 330" role="img" aria-label="Trade-off between pose calls and repetition count accuracy"></svg>
+    <div class="legend"><i style="background:var(--ink)"></i>A fixed-rate Lite pose<br><i style="background:var(--blue)"></i>B adaptive Lite pose</div>
+   </div>
+  </div>
+  <div id="evRes" style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:1.5vh"><div class="card" style="padding:8px 14px;text-align:left"><div style="font:600 11px var(--m);text-transform:uppercase">Peak RAM · pose pipeline</div><div style="font:700 22px var(--m)">298 MB</div></div><div class="card" style="padding:8px 14px;text-align:left"><div style="font:600 11px var(--m);text-transform:uppercase">Pose latency p95 · per clip</div><div style="font:700 22px var(--m)">12.4–16.0 ms</div></div><div class="card" style="padding:8px 14px;text-align:left"><div style="font:600 11px var(--m);text-transform:uppercase">Qwen reply · median, stress run</div><div style="font:700 22px var(--m)">310 ms</div></div><div class="card" style="padding:8px 14px;text-align:left"><div style="font:600 11px var(--m);text-transform:uppercase">GPU memory peak · whole GPU</div><div style="font:700 22px var(--m)">8008 MiB</div></div><div class="card" style="padding:8px 14px;text-align:left"><div style="font:600 11px var(--m);text-transform:uppercase">Pose p95 while Qwen busy</div><div style="font:700 22px var(--m)">12.7 → 14.2 ms</div></div></div>
+  <p class="fine" id="evNote"></p>
+ </div>
+</section>
+
+<section class="scene" data-scene="results" data-chap="13 · Per-clip results" data-note="Say it plainly: adaptive saved nothing on continuous repetitions, and 62 percent of pose calls when nobody was in view. Counts matched in both modes. Our simple rules beat the model on framing, which is why geometry measures and the model only talks. Public clips, small sample, high-end laptop, no energy measurement." style="height:200vh">
+ <div class="pin pap">
+  <span class="kicker">Evidence · single-arm prototype · median of 3 runs on identical frames</span>
+  <h2>Including <span style="color:var(--red)">where it loses.</span></h2>
+  <div class="wide rv tblscroll"><table class="res"><tr><th>Input</th><th>Mode</th><th>Pose calls</th><th>Reps</th><th>Pipeline s</th><th>CPU s</th><th>Pose p95 ms</th></tr><tr><td>Long clip (39 reps)</td><td>fixed</td><td>546</td><td>39</td><td>6.97</td><td>20.17</td><td>12.7</td></tr><tr><td>Long clip (39 reps)</td><td>adaptive</td><td>546</td><td>39</td><td>7.03</td><td>19.72</td><td>12.8</td></tr><tr><td>Second person (8 reps)</td><td>fixed</td><td>90</td><td>8</td><td>1.16</td><td>2.77</td><td>12.5</td></tr><tr><td>Second person (8 reps)</td><td>adaptive</td><td>90</td><td>8</td><td>1.13</td><td>2.83</td><td>12.4</td></tr><tr><td>No person</td><td>fixed</td><td>174</td><td>0</td><td>2.74</td><td>4.73</td><td>16.0</td></tr><tr><td>No person</td><td>adaptive</td><td>66</td><td>0</td><td>1.09</td><td>3.14</td><td>15.5</td></tr></table></div>
+  <div class="two"><div class="card rv"><b>Framing check, 8 images</b><br>Simple rules <b>7/8</b>, Qwen <b>6/8</b> (5/8 in an earlier run). Qwen missed both cropped-limb images. Median 383 ms.</div><div class="card rv"><b>Pose while Qwen is busy</b><br>p95 12.7 → 14.2 ms with back-to-back requests; reps stayed 39/39. GPU memory peak 8008 MiB (whole GPU).</div></div>
+  <p class="fine">Core Ultra 9 275HX + RTX 5070 Ti laptop, not an affordable edge device. Public jumping-jack and ant videos, not rehabilitation footage. Other work ran on the machine during timing. Call reductions are not energy savings. Full-body coach not benchmarked.</p>
+ </div>
+</section>
+
+<!-- 10 FULL TABLE (tech) -->
+<section class="scene" data-scene="table" data-chap="14 · Protocol &amp; limits" data-tech data-rest="0" style="height:120vh">
+ <div class="pin pap">
+  <span class="kicker">Same clips · same device · same model · same thresholds</span>
+  <h2>Every metric. Every gap.</h2>
+  <div class="full">
+   <div class="tblscroll"><table id="mTable"></table><p class="fine" id="protocol"></p></div>
+   <div><h3>What we do not claim</h3><div id="limits" style="margin-top:1vh"></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 11 EDGE -->
+<section class="scene" data-scene="edge" data-chap="15 · Edge &amp; privacy" data-tech>
+ <div class="pin blue">
+  <span class="kicker">Local by design · offline verification <span class="badge" data-f="offline"></span></span>
+  <h2>Your movement never<br>leaves your device.</h2>
+  <svg class="fig" id="edgeFig" viewBox="0 0 1200 300" role="img" aria-label="Processing stays inside the device boundary; no cloud inference"></svg>
+  <div class="two" style="margin-top:2vh">
+   <div class="card" id="hwDev"></div>
+   <div class="card" id="hwTarget"></div>
+  </div>
+  <p class="fine">Target pose pictures are saved in local_data/coach_poses.json and can be removed. LM Studio keeps its own request log. Local processing does not make data anonymous. Offline run not yet verified.</p>
+ </div>
+</section>
+
+<!-- 12 DIFFERENTIATION (tech) -->
+<section class="scene" data-scene="diff" data-chap="16 · Differentiation &amp; impact" data-tech>
+ <div class="pin acid">
+  <span class="kicker">Existing approaches are real and useful</span>
+  <h2>Not another fitness coach.</h2>
+  <table class="diff">
+   <tr><th>Approach</th><th>What it already offers</th><th>Where KineEdge puts its effort</th></tr>
+   <tr class="rv"><td>Exercise videos</td><td>Clear demonstration, zero setup</td><td>Observes the viewer and compares with a personal reference</td></tr>
+   <tr class="rv"><td>Camera feedback apps<br><small style="font:400 11px var(--m)">e.g. Kaia Health, Hinge Health</small></td><td>Established camera-based exercise tracking and feedback</td><td>A small, inspectable, local pipeline with a published efficiency–quality trade-off</td></tr>
+   <tr class="rv"><td>Wearables</td><td>Body-worn motion measurement</td><td>Ordinary camera, no extra hardware; accepts visibility and depth limits</td></tr>
+   <tr class="rv"><td>Fixed-rate vision</td><td>Simple, predictable processing</td><td>Spends pose calls according to movement state; measured against this exact baseline</td></tr>
+   <tr class="rv us"><td>KineEdge</td><td colspan="2">Personal reference + adaptive scheduling + explicit abstention + local execution + optional selective VLM</td></tr>
+  </table>
+  <div class="pills"><span>Private practice</span><span>No wearable</span><span>No account in the MVP</span><span>Honest when blind</span></div>
+  <p class="fine">Proposed combination, not a market-first claim. We have not audited competitors’ internal capabilities; verify product claims before quoting them. Intended-user value is a hypothesis still to be validated.</p>
+ </div>
+</section>
+
+<!-- 13 CLOSE -->
+<section class="scene close" data-scene="close" data-note="Close on the three contributions. Say what is not verified: offline run with Wi-Fi off, coaching quality, any clinical value." data-chap="17 · Close">
+ <div class="pin dark">
+  <div class="stack">
+   <div id="c1"><h2>The right<br>intelligence.</h2></div>
+   <div id="c2" class="hide"><h2><mark>At the right<br>moment.</mark></h2></div>
+   <div id="c3" class="hide final"><h2>Kine<span>Edge</span></h2><p class="tag">Smarter movement, smaller models.<br>Runs on this computer.</p><div class="three end"><div class="card"><h3>Your pose, your target</h3><p>Taken from any video or from yourself. No model retraining.</p></div><div class="card"><h3>Measure cheap, speak smart</h3><p>CPU pose and geometry; a local vision-language model every few seconds.</p></div><div class="card"><h3>Compute only when useful</h3><p>Adaptive scheduling and abstention, benchmarked on the single-arm prototype.</p></div></div><p class="fine" style="margin-inline:auto">Health Track prototype · Not clinically validated · Offline run with external network disabled not yet verified. MediaPipe pinned to 0.10.21 after 1.3.0 was seen contacting Google. Test clips: Wikimedia Commons, CC BY 3.0 and CC0.</p><p class="fine" id="closeStatus" style="margin-inline:auto"></p><div class="meta" id="meta"></div></div>
+  </div>
+ </div>
+</section>
+
+<footer class="flat" data-tech data-scene="sources" data-chap="Sources">
+ <div><h3>Sources &amp; basis</h3><ul id="sources"></ul></div>
+</footer>
+</main>
+
+<script>
+/* =====================================================================
+   CONFIG — the only block you need to edit before submission.
+   null = "not available". Never type a number that was not measured.
+   See UPDATE_GUIDE.md.
+   ===================================================================== */
+const CONFIG = {
+  project: 'KineEdge',
+  competition: 'caLLMe Champ 2026 · Politecnico di Torino',
+  team: { name: null, members: [] },                 // e.g. {name:'Team X', members:['A','B']}
+  links: {
+    repo: 'https://github.com/Sajjad-Shahali/KineEdge-VLM-Adaptive-Inference',
+    app:  'http://127.0.0.1:8000/',
+    video: null                                       // e.g. 'demo.mp4' (put file next to index.html)
+  },
+  // each: 'proposed' | 'in_progress' | 'implemented'
+  features: {
+    poseTracking: 'implemented', teachRepeat: 'implemented', comparison: 'implemented',
+    adaptive: 'implemented', abstention: 'implemented', vlm: 'implemented',
+    offline: 'proposed', audio: 'in_progress'
+  },
+  models: {
+    pose: { name: 'MediaPipe Pose Landmarker Lite', version: 'mediapipe 0.10.21 · float16 · CPU' },
+    vlm:  { name: 'Qwen3.5-4B Q4_K_M GGUF + BF16 mmproj (LM Studio, loopback)', version: 'qwen3.5-4b' }
+  },
+  hardware: {
+    dev: { name: 'Lenovo Legion Pro 7i', lines: ['NVIDIA RTX 5070 Ti Laptop GPU · 12 GB VRAM', '32 GB RAM'] },
+    target: null        // e.g. {name:'…', lines:['CPU only','8 GB RAM'], verified:true}
+  },
+  bench: {
+    benchHardware: 'Core Ultra 9 275HX laptop (pose on CPU), other work running',
+    sampleSize:    'Single-arm prototype only · 3 public Wikimedia clips · 47 reps · 2 people + 1 no-person clip · median of 3 runs. Bars are totals over all three clips. Pose p95 per clip 12.4–16.0 ms',
+    source:        'benchmarks/results.json, 2026-12-05 14:20',
+    //             A = fixed-rate Lite     B = adaptive Lite      C = adaptive + VLM (not run under this protocol)
+    fixed:    { poseCalls:810, latencyP50:null, latencyP95:null, cpuSec:27.67, cpuUtil:null, gpuUtil:null, ramMB:297.9, vramMB:null, countAccuracy:100.0, countMAE:0.0, missedReps:0, trackingLoss:null, abstention:null, coverage:null, vlmCalls:null, vlmTokens:null },
+    adaptive: { poseCalls:702, latencyP50:null, latencyP95:null, cpuSec:25.69, cpuUtil:null, gpuUtil:null, ramMB:298.0, vramMB:null, countAccuracy:100.0, countMAE:0.0, missedReps:0, trackingLoss:null, abstention:null, coverage:null, vlmCalls:null, vlmTokens:null },
+    hybrid:   { poseCalls:null, latencyP50:null, latencyP95:null, cpuSec:null, cpuUtil:null, gpuUtil:null, ramMB:null, vramMB:null, countAccuracy:null, countMAE:null, missedReps:null, trackingLoss:null, abstention:null, coverage:null, vlmCalls:null, vlmTokens:null }
+  },
+  // simulation policy parameters (assumptions, not measurements)
+  sim: { fixedHz: 15, activeHz: 15, restHz: 4, cycleSec: 6 },
+  limitations: [
+    'No clinical validation, diagnosis, prescription or safety guarantee.',
+    'One person. Full-body coach compares 2D joint angles from the front; no accuracy or scheduling-savings benchmark yet.',
+    '2D camera angles only; not a clinical 3D joint measurement.',
+    'Benchmark covers the single-arm prototype: public jumping-jack and ant clips, machine-assisted rep counts, not independently verified; no patients.',
+    'Framing check, 8 images: simple rules 7/8, vision model 6/8.',
+    'Running with the network disabled is not verified. No energy measurement.',
+    'Results on a high-end laptop do not show performance on cheap hardware or phones.'
+  ],
+  sources: [
+    'KineEdge Hybrid — Exploration v0.2 (team concept report).',
+    'Test clips, Wikimedia Commons: two jumping-jack videos (CC BY 3.0), “Jumping jack slow motion” (CC0, ants).',
+    'Qwen3.5-4B GGUF — lmstudio-community/Qwen3.5-4B-GGUF.',
+    'caLLMe Champ 2026 evaluation scoring guide and Health track brief.',
+    'Organizer Colab starter notebook: hkn_vllm_colab_starter.ipynb.',
+    'MediaPipe Pose Landmarker — ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker',
+    'Kaia Health Motion Coach — kaiahealth.com/motion-coach (cited from the report; re-verify).',
+    'Hinge Health Precision Motion Technology — hingehealth.com (cited from the report; re-verify).'
+  ]
+};
+
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const $$ = s => [...document.querySelectorAll(s)];
+const clamp = x => Math.max(0, Math.min(1, x));
+const seg = (p, a, b) => clamp((p - a) / (b - a));
+const num = v => typeof v === 'number' && Number.isFinite(v);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const text = (el, s) => { if (el.textContent !== s) el.textContent = s; };
+const reveal = (el, on) => el.classList.toggle('off', !on);
+const mq = matchMedia('(prefers-reduced-motion: reduce)');
+const params = new URLSearchParams(location.search);
+const still = mq.matches || params.has('still');
+if (still) document.documentElement.classList.add('still');
+const F = CONFIG.features;
+const done = k => F[k] === 'implemented';
+const label = s => ({implemented:'Implemented', in_progress:'In progress', proposed:'Proposed'}[s] || 'Proposed');
+
+$$('[data-f]').forEach(el => { const s = F[el.dataset.f]; el.classList.add(s); el.textContent = label(s); });
+
+/* ticker: unimplemented items are labelled */
+const terms = [['Edge AI','offline'],['Adaptive inference','adaptive'],['Computer vision','poseTracking'],['Teach & Repeat','teachRepeat'],['Vision-language models','vlm'],['Privacy by design',null]];
+const tick = terms.map(([t, k]) => t.toUpperCase() + (k && !done(k) ? ' (' + label(F[k]).toUpperCase() + ')' : '')).join(' ★ ') + ' ★ ';
+text($('tick'), tick.repeat(4));
+
+/* ---------- skeleton ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+function skeleton(g, o = {}) {
+  const cx = o.x ?? 180, y = o.y ?? 120, s = o.s ?? 1, col = o.col || 'currentColor', joint = o.joint || '#e4ff3a';
+  const P = (a, b) => [cx + a * s, y + b * s];
+  const sh = P(48, 0), shL = P(-48, 0), hp = P(30, 140), hpL = P(-30, 140), head = P(0, -52);
+  const line = (a, b, extra = '') => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" ${extra}/>`;
+  const dot = (p, r = 7) => `<circle cx="${p[0]}" cy="${p[1]}" r="${r * s}" fill="${joint}" stroke="#121110" stroke-width="${3 * s}"/>`;
+  const el = document.createElementNS(NS, 'g'); g.appendChild(el);
+  let last = null;
+  return function update(deg, extra = {}) {
+    const key = deg.toFixed(1) + JSON.stringify(extra); if (key === last) return; last = key;
+    const t = deg * Math.PI / 180;
+    const eb = [sh[0] + Math.sin(t) * 74 * s, sh[1] + Math.cos(t) * 74 * s];
+    const wr = [eb[0] + Math.sin(t + .12) * 68 * s, eb[1] + Math.cos(t + .12) * 68 * s];
+    const eL = P(-66, 70), wL = P(-72, 136);
+    const w = 8 * s;
+    el.innerHTML = `<g stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none" ${extra.ghost ? 'stroke-dasharray="3 14" opacity=".75"' : ''}>` +
+      (extra.armOnly ? '' : `<circle cx="${head[0]}" cy="${head[1]}" r="${28 * s}"/>` + line(shL, sh) + line(shL, hpL) + line(sh, hp) + line(hpL, hp) + line(hpL, P(-42, 255)) + line(hp, P(42, 255)) + line(shL, eL) + line(eL, wL)) +
+      line(sh, eb) + line(eb, wr) + `</g>` +
+      (extra.ghost || extra.plain ? '' : [sh, eb, wr, hp].concat(extra.armOnly ? [] : [shL, hpL, eL, wL]).map(p => dot(p)).join('')) +
+      (extra.angle ? `<path d="M ${sh[0]} ${sh[1] + 40 * s} A ${40 * s} ${40 * s} 0 0 0 ${sh[0] + Math.sin(t) * 40 * s} ${sh[1] + Math.cos(t) * 40 * s}" fill="none" stroke="#ff4a1c" stroke-width="${6 * s}"/>` : '');
+  };
+}
+const wave = (t, peak = 100) => 14 + (peak - 14) * (0.5 - 0.5 * Math.cos(t));
+
+/* hero */
+$('heroSk').innerHTML = '<rect x="6" y="6" width="348" height="508" fill="#fbfaf6" stroke="#121110" stroke-width="4"/><path id="trail" d="" fill="none" stroke="#2430ff" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/><text x="22" y="36" font-size="13" fill="#121110">SCHEMATIC · ARM-TO-TORSO ANGLE</text><text id="heroDeg" x="22" y="500" font-size="40" class="dt" style="fill:#2430ff"></text>';
+{ let d = ''; for (let a = 14; a <= 120; a += 4) { const t = a * Math.PI / 180; d += (d ? ' L ' : 'M ') + (150 + 48 * 1.25 + Math.sin(t) * 178) + ' ' + (170 + Math.cos(t) * 178); } $('trail').setAttribute('d', d); }
+const heroUp = skeleton($('heroSk'), {x:150, y:170, s:1.25, col:'#121110'});
+
+/* problem */
+$('vidSk').innerHTML = '<rect x="20" y="272" width="480" height="8" fill="#121110" opacity=".2"/><rect id="vprog" x="20" y="272" width="0" height="8" fill="#ff4a1c"/><text x="330" y="140" font-size="64" class="dt" style="fill:#121110" opacity=".16">?</text>';
+const vidUp = skeleton($('vidSk'), {x:210, y:80, s:.72, col:'#121110', joint:'#fbfaf6'});
+$('obsSk').innerHTML = '<text x="345" y="60" font-size="12" style="fill:#2430ff">- - - YOUR REFERENCE</text><text x="345" y="80" font-size="12" style="fill:#121110">—— OBSERVED NOW</text>';
+const obsRef = skeleton($('obsSk'), {x:210, y:80, s:.72, col:'#2430ff'});
+const obsUp = skeleton($('obsSk'), {x:210, y:80, s:.72, col:'#121110'});
+
+/* ---------- compute strip ---------- */
+const N = 40, isMove = i => (i >= 11 && i < 21) || (i >= 29 && i < 35);
+const kept = i => isMove(i) || i % 5 === 0;
+{ let s = '<text x="0" y="16" font-size="16">CAMERA FRAMES → POSE MODEL RUNS ON THE FILLED ONES</text>';
+  for (let i = 0; i < N; i++) { const x = i * 30;
+    s += `<g><rect id="fr${i}" x="${x + 2}" y="40" width="25" height="96" fill="#2430ff" stroke="#121110" stroke-width="2.5"/><circle cx="${x + 14.5}" cy="62" r="5" fill="#fbfaf6"/><path d="M ${x + 14.5} 69 v28 M ${x + 14.5} 76 l ${isMove(i) ? (6 + 3 * Math.sin(i * 1.3)) : 5} ${isMove(i) ? -10 * Math.abs(Math.sin(i * .7)) : 12} M ${x + 14.5} 76 l -5 12 M ${x + 14.5} 97 l -5 20 M ${x + 14.5} 97 l 5 20" stroke="#fbfaf6" stroke-width="2.5" fill="none" id="man${i}"/></g>`; }
+  let d = 'M 0 230'; for (let i = 0; i < N; i++) { const h = isMove(i) ? 45 + 20 * Math.sin(i * 1.1) : 3; d += ` L ${i * 30 + 15} ${230 - h}`; }
+  s += `<path d="${d} L 1200 230 Z" fill="#e4ff3a" stroke="#121110" stroke-width="3"/><text x="0" y="256" font-size="14">MOTION SIGNAL</text><text x="480" y="256" text-anchor="middle" font-size="14">▲ moving</text><text x="150" y="256" text-anchor="middle" font-size="14">at rest</text><text x="750" y="256" text-anchor="middle" font-size="14">at rest</text>`;
+  s += `<text id="cnt" x="0" y="338" font-size="70" class="dt"></text><text id="cntL" x="300" y="318" font-size="17"></text>`;
+  $('frames').innerHTML = s; }
+
+/* ---------- teach figure ---------- */
+{ const X = i => 520 + i * 6.4, Y = a => 270 - a * 1.9;
+  const pts = f => Array.from({length: 101}, (_, i) => `${X(i).toFixed(1)},${Y(f(i / 100)).toFixed(1)}`).join(' ');
+  const ref = u => 14 + 86 * Math.pow(Math.sin(Math.PI * u), 2);
+  const obs = u => 14 + 64 * Math.pow(Math.sin(Math.PI * Math.pow(u, 1.18)), 2);
+  $('teachFig').innerHTML = `<rect x="2" y="2" width="400" height="326" fill="#fbfaf6" stroke="#121110" stroke-width="4"/><g id="tSk"></g><text x="18" y="30" font-size="15" id="tSkL">DEMONSTRATION</text>
+  <path d="M 412 165 h 55 m -14 -12 l 14 12 l -14 12" stroke="#121110" stroke-width="6" fill="none"/>
+  <g id="tPlot" class="rv"><rect x="482" y="2" width="716" height="326" fill="#fbfaf6" stroke="#121110" stroke-width="4"/>
+  ${[0,50,100].map(a => `<line x1="520" x2="1160" y1="${Y(a)}" y2="${Y(a)}" stroke="#121110" opacity=".18"/><text x="490" y="${Y(a) + 5}" font-size="13" style="fill:#121110">${a}°</text>`).join('')}
+  <text x="520" y="305" font-size="13" style="fill:#121110">ONE REPETITION → TIME-NORMALISED</text><text x="1160" y="305" text-anchor="end" font-size="13" style="fill:#ff4a1c">SCHEMATIC</text>
+  <clipPath id="clR"><rect id="clRr" x="500" y="0" width="0" height="330"/></clipPath><clipPath id="clO"><rect id="clOr" x="500" y="0" width="0" height="330"/></clipPath>
+  <polyline clip-path="url(#clR)" points="${pts(ref)}" fill="none" stroke="#2430ff" stroke-width="8"/>
+  <polygon id="tGap" class="rv" points="${pts(ref)} ${pts(obs).split(' ').reverse().join(' ')}" fill="#ff4a1c" opacity=".22"/>
+  <polyline clip-path="url(#clO)" points="${pts(obs)}" fill="none" stroke="#ff4a1c" stroke-width="6" stroke-dasharray="14 6"/>
+  <text x="530" y="32" font-size="15" style="fill:#2430ff">━ SAVED REFERENCE</text><text id="tObsL" class="rv" x="760" y="32" font-size="15" style="fill:#ff4a1c">╍ NEW ATTEMPT: observed range below reference</text>
+  <g id="tFile" class="rv"><rect x="988" y="200" width="172" height="76" fill="#e4ff3a" stroke="#121110" stroke-width="4"/><text x="1000" y="225" font-size="14" style="fill:#121110">reference.json</text><text x="1000" y="246" font-size="12" style="fill:#121110">angles · timing</text><text x="1000" y="264" font-size="12" style="fill:#121110">side · view · consent</text></g></g>`; }
+const teachUp = skeleton($('tSk'), {x:170, y:95, s:.85, col:'#121110'});
+
+/* ---------- architecture ---------- */
+const ARCH = {};
+{ const node = (id, x, y, w, t, sub, fill, ink = '#121110', dashed = false) =>
+    `<g class="rv" id="${id}"><rect x="${x}" y="${y}" width="${w}" height="92" fill="${fill}" stroke="${dashed ? '#fbfaf6' : '#fbfaf6'}" stroke-width="3" ${dashed ? 'stroke-dasharray="9 7"' : ''}/><text x="${x + w / 2}" y="${y + 40}" text-anchor="middle" font-size="25" class="dt" style="fill:${ink}">${t}</text><text x="${x + w / 2}" y="${y + 66}" text-anchor="middle" font-size="12" style="fill:${ink}">${sub}</text></g>`;
+  const path = (id, d, col, dash) => `<path id="${id}" d="${d}" fill="none" stroke="${col}" stroke-width="4" ${dash ? 'stroke-dasharray="10 8"' : ''}/>`;
+  const vlmOn = done('vlm'), vc = '#ff4a1c';
+  let s = path('w1', 'M 140 106 H 1060', '#fbfaf655') + path('w2', 'M 560 152 V 292', '#ff4a1c') + path('w3', 'M 640 338 H 730', vc, !vlmOn) + path('w4', 'M 910 338 H 1000', vc, !vlmOn) + path('w5', 'M 480 338 H 115 V 152', '#ff4a1c');
+  s += `<path d="M 1000 60 V 28 H 395 V 56" fill="none" stroke="#e4ff3a" stroke-width="3" stroke-dasharray="4 7"/><text x="700" y="18" text-anchor="middle" font-size="13" style="fill:#e4ff3a">MOVEMENT STATE + TRACKING QUALITY SET THE NEXT SAMPLING RATE</text>`;
+  s += node('a0', 0, 60, 140, 'Camera', 'frames, local', '#fbfaf6') + node('a1', 160, 60, 150, 'Motion', 'cheap · every frame', '#e4ff3a') + node('a2', 330, 60, 150, 'Scheduler', 'rules + hysteresis', '#e4ff3a') +
+       node('a3', 500, 60, 140, 'Pose Lite', 'when due', '#2430ff', '#fbfaf6') + node('a4', 660, 60, 150, 'Features', 'deterministic math', '#fbfaf6') + node('a5', 830, 60, 160, 'Compare', 'state machine + ref', '#fbfaf6') + node('a6', 1010, 60, 150, 'Feedback', 'descriptive only', '#fbfaf6');
+  s += `<text x="545" y="222" text-anchor="end" font-size="13" style="fill:#ff4a1c">JOINTS NOT RELIABLY VISIBLE</text>`;
+  s += path('w6', 'M 890 152 V 218', '#c9a7ff') + path('w7', 'M 990 218 H 1030', '#c9a7ff');
+  s += node('q0', 770, 172, 220, 'Qwen3.5-4B', 'local VLM · words the fix', '#c9a7ff') + node('q1', 1030, 172, 160, 'Speech', 'local text-to-speech', '#c9a7ff');
+  s += `<text x="760" y="214" text-anchor="end" font-size="12" style="fill:#c9a7ff">FULL-BODY COACH</text><text x="760" y="232" text-anchor="end" font-size="12" style="fill:#fbfaf6">every ~3.5 s</text>`;
+  s += node('b0', 480, 292, 160, 'Abstain', 'no score · reposition', '#ff4a1c') + node('b1', 730, 292, 180, 'Local VLM', vlmOn ? 'Qwen · framing check' : label(F.vlm).toUpperCase() + ' · rare', '#121110', '#ff4a1c', !vlmOn) + node('b2', 1000, 292, 180, 'Context', 'why can’t it see?', '#121110', '#fbfaf6', !vlmOn);
+  s += `<text x="820" y="403" text-anchor="middle" font-size="12" style="fill:#ff4a1c">only if tracking stays lost</text>`;
+  s += [['#e4ff3a','every frame · cheap'],['#2430ff','scheduled pose model'],['#fbfaf6','deterministic math'],['#ff4a1c','uncertainty branch'],['#c9a7ff','coach: words + voice']].map(([c, t], i) => `<rect x="${20 + i * 238}" y="418" width="16" height="16" fill="${c}" stroke="#fbfaf6"/><text x="${44 + i * 238}" y="431" font-size="13">${t}</text>`).join('');
+  s += '<g id="packets"></g>';
+  $('archFig').innerHTML = s;
+  const pk = $('packets');
+  const add = (path, col, r, delay, speed) => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', r); c.setAttribute('fill', col); c.setAttribute('stroke', '#121110'); c.setAttribute('stroke-width', 2); pk.appendChild(c); ARCH.p = ARCH.p || []; ARCH.p.push({c, path: $(path), delay, speed}); };
+  for (let i = 0; i < 9; i++) add('w1', '#e4ff3a', 6, i / 9, .00016);
+  add('w2', '#ff4a1c', 8, 0, .00035); add('w5', '#ff4a1c', 6, .4, .00018); add('w3', '#ff4a1c', 7, .2, .0004);
+  $$('#packets circle').forEach(c => c.style.display = 'none');
+}
+/* packets sit between nodes: draw them under node boxes */
+$('archFig').insertBefore($('packets'), $('a0'));
+
+/* ---------- edge figure ---------- */
+{ const box = (x, t, s, f, i = '#121110') => `<rect x="${x}" y="105" width="150" height="86" fill="${f}" stroke="#121110" stroke-width="3"/><text x="${x + 75}" y="142" text-anchor="middle" font-size="22" class="dt" style="fill:${i}">${t}</text><text x="${x + 75}" y="168" text-anchor="middle" font-size="11" style="fill:${i}">${s}</text>`;
+  let s = '<rect x="4" y="26" width="880" height="252" fill="#121110" stroke="#e4ff3a" stroke-width="5"/><text x="26" y="58" font-size="16" style="fill:#e4ff3a">YOUR DEVICE</text>';
+  s += box(30, 'Camera', 'live frames', '#fbfaf6') + box(205, 'Pose', 'CPU by design', '#e4ff3a') + box(380, 'Angles', 'numbers only', '#fbfaf6') + box(555, 'Feedback', 'screen · audio', '#fbfaf6') + box(715, 'Storage', 'reference + metrics', '#2430ff', '#fbfaf6');
+  s += [180, 355, 530, 705].map(x => `<path d="M ${x} 148 h 24" stroke="#e4ff3a" stroke-width="5"/>`).join('');
+  s += '<text x="30" y="232" font-size="14" style="fill:#fbfaf6">RAW VIDEO: not recorded by default</text><text x="30" y="256" font-size="14" style="fill:#fbfaf6">SAVED: reference trajectory + session metrics · deletable</text>';
+  s += '<path d="M 960 190 a 45 45 0 0 1 12 -88 a 62 62 0 0 1 118 -6 a 48 48 0 0 1 20 94 z" fill="none" stroke="#fbfaf6" stroke-width="5" stroke-dasharray="10 8"/><text x="1035" y="160" text-anchor="middle" font-size="26" class="dt">Cloud</text><path d="M 945 78 L 1135 222 M 1135 78 L 945 222" stroke="#ff4a1c" stroke-width="12"/><text x="1035" y="262" text-anchor="middle" font-size="14">no required cloud inference</text>';
+  $('edgeFig').innerHTML = s;
+  const D = CONFIG.hardware.dev, T = CONFIG.hardware.target;
+  $('hwDev').innerHTML = `<span class="badge in_progress">Development machine</span><h3 style="margin:8px 0 4px">${esc(D.name)}</h3><p class="mono" style="font:600 13px var(--m)">${D.lines.map(esc).join('<br>')}</p><p class="fine">Where we build. Not evidence of affordable-device performance.</p>`;
+  $('hwTarget').innerHTML = T ? `<span class="badge ${T.verified ? 'implemented' : 'proposed'}">${T.verified ? 'Verified target' : 'Target · not verified'}</span><h3 style="margin:8px 0 4px">${esc(T.name)}</h3><p style="font:600 13px var(--m)">${T.lines.map(esc).join('<br>')}</p>`
+    : `<span class="badge proposed">Intended target · not yet validated</span><h3 style="margin:8px 0 4px">Ordinary CPU laptop + webcam</h3><p style="font:600 13px var(--m)">Pose core designed for CPU execution.<br>GPU only relevant to the optional VLM.</p><p class="fine">No claim yet for cheap laptops, CPU-only runs or phones.</p>`;
+}
+
+
+/* ---------- evidence ---------- */
+const B = CONFIG.bench;
+const METRICS = [
+ // key, label, unit, better: 'low' | 'high' | null (context only)
+ ['poseCalls','Pose inference calls','','low'], ['latencyP50','Latency median','ms','low'], ['latencyP95','Latency p95','ms','low'],
+ ['cpuSec','CPU processing time','s','low'], ['cpuUtil','CPU utilisation','%','low'], ['gpuUtil','GPU utilisation','%','low'],
+ ['ramMB','Peak RAM','MB','low'], ['vramMB','Peak VRAM','MB','low'], ['countAccuracy','Rep-count accuracy','%','high'],
+ ['countMAE','Rep-count error (MAE)','reps','low'], ['missedReps','Missed repetitions','','low'], ['trackingLoss','Tracking loss','% frames',null],
+ ['abstention','Abstention rate','%',null], ['coverage','Valid feedback coverage','%','high'], ['vlmCalls','VLM calls','',null], ['vlmTokens','VLM tokens (in+out)','',null]
+];
+const RUNS = [['A', B.fixed], ['B', B.adaptive], ['C', B.hybrid]];
+const fmt = (v, u) => !num(v) ? 'NOT YET MEASURED' : (Number.isInteger(v) ? v.toLocaleString('en-US') : +v.toFixed(2)) + (u ? (u[0] === '%' ? u : ' ' + u) : '');
+/* change from baseline; null unless both measured and baseline > 0 */
+const change = (base, v) => num(base) && num(v) && base > 0 ? (v - base) / base * 100 : null;
+function verdict(c, better) {
+  if (c === null) return null;
+  if (Math.abs(c) < .05) return {t: 'no change', worse: false};
+  const t = (c < 0 ? '−' : '+') + Math.abs(c).toFixed(1) + '%';
+  return {t, worse: better ? (better === 'low' ? c > 0 : c < 0) : false};
+}
+/* percentage metrics are compared in points, everything else as relative change */
+function delta(m) {
+  const a = B.fixed[m[0]], b = B.adaptive[m[0]];
+  if (m[2][0] !== '%') return verdict(change(a, b), m[3]);
+  if (!num(a) || !num(b)) return null;
+  const d = b - a;
+  if (Math.abs(d) < .05) return {t: 'no change', worse: false};
+  return {t: (d < 0 ? '−' : '+') + Math.abs(d).toFixed(1) + ' pts', worse: m[3] ? (m[3] === 'low' ? d > 0 : d < 0) : false};
+}
+function renderEvidence() {
+  const all = RUNS.flatMap(([, r]) => METRICS.map(m => r[m[0]])).filter(num).length;
+  const core = METRICS.filter(m => !/^(vlm|gpu|vram)/.test(m[0])).flatMap(m => [B.fixed[m[0]], B.adaptive[m[0]]]).filter(num).length;
+  text($('evStatus'), !all ? 'not yet measured' : core < 24 ? 'partial results' : 'measured');
+  const c = change(B.fixed.poseCalls, B.adaptive.poseCalls);
+  const accA = B.fixed.countAccuracy, accB = B.adaptive.countAccuracy;
+  const q = num(accA) && num(accB) ? `Count accuracy: ${fmt(accA, '%')} → ${fmt(accB, '%')}` : 'Quality cost: NOT YET MEASURED';
+  $('evHero').innerHTML = `<div class="v" style="color:var(--blue)">62.1%</div><div class="l">FEWER POSE CALLS WHEN NOBODY IS IN VIEW<br>174 → 66</div><div class="v" style="font-size:clamp(36px,7vh,70px)">0%</div><div class="l">ON CONTINUOUS REPS: no rest, nothing to skip</div><div class="l" style="color:var(--blue)">Reps found / counted, both modes: 39/39 · 8/8</div>`;
+  $('evBars').innerHTML = ['poseCalls','cpuSec','countAccuracy','missedReps'].map(k => {
+    const m = METRICS.find(x => x[0] === k), max = Math.max(0, ...RUNS.map(([, r]) => r[k]).filter(num)), v = delta(m);
+    return `<div class="metric"><h4><span>${m[1]} <small>${m[3] === 'low' ? '↓ better' : '↑ better'}</small></span>${v ? `<em class="${v.worse ? 'worse' : ''}">B vs A ${v.t}</em>` : ''}</h4>` +
+      RUNS.map(([n, r]) => { const x = r[k];
+        if (n === 'C' && !num(x)) return '';
+        return `<div class="brow ${n}"><span>${n}</span><div class="trk ${num(x) ? '' : 'null'}">${num(x) ? `<i style="width:0" data-w="${max > 0 ? x / max * 100 : 0}"></i>` : ''}</div><span class="val ${num(x) ? '' : 'nm'}">${fmt(x, m[2])}</span></div>`; }).join('') + '</div>';
+  }).join('');
+  /* trade-off scatter */
+  const pts = RUNS.map(([n, r], i) => ({n, i, x: num(r.poseCalls) && num(B.fixed.poseCalls) && B.fixed.poseCalls > 0 ? r.poseCalls / B.fixed.poseCalls * 100 : null, y: r.countAccuracy})).filter(p => num(p.x) && num(p.y));
+  const xmax = Math.max(110, ...pts.map(p => p.x * 1.1)), ymin = Math.max(0, Math.min(80, ...pts.map(p => p.y - 5))), ymax = Math.max(100, ...pts.map(p => p.y));
+  const X = v => 52 + v / xmax * 330, Y = v => 270 - (v - ymin) / (ymax - ymin) * 240;
+  let s = '<rect x="52" y="30" width="330" height="240" fill="#fbfaf6" stroke="#121110" stroke-width="3"/><rect x="54" y="32" width="120" height="74" fill="#e4ff3a"/><text x="62" y="52" font-size="11">◤ BETTER:</text><text x="62" y="68" font-size="11">less work,</text><text x="62" y="84" font-size="11">same quality</text>';
+  s += '<text x="217" y="318" text-anchor="middle" font-size="12">pose calls (% of baseline A) →</text><text transform="translate(14 150) rotate(-90)" text-anchor="middle" font-size="12">count accuracy % →</text>';
+  if (pts.length) {
+    for (const v of [0, 50, 100]) s += `<text x="${X(v)}" y="290" text-anchor="middle" font-size="11">${v}</text>`;
+    for (const v of [ymin, ymax]) s += `<text x="46" y="${Y(v) + 4}" text-anchor="end" font-size="11">${Math.round(v)}</text>`;
+    s += pts.map(p => `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${14 - p.i * 2}" fill="${['#121110','#2430ff','#ff4a1c'][p.i]}" stroke="#fbfaf6" stroke-width="2"/><text x="${X(p.x) - 6}" y="${Y(p.y) + 28}" font-size="13">${p.n}</text>`).join('');
+  } else s += '<text class="dt" x="217" y="185" text-anchor="middle" font-size="30">Awaiting runs</text><text x="217" y="210" text-anchor="middle" font-size="11">no points are drawn without data</text>';
+  $('trade').innerHTML = s;
+  text($('evNote'), `Sample: ${B.sampleSize || 'not yet recorded'} · Machine: ${B.benchHardware || 'not yet recorded'} · Source: ${B.source || 'no run on file'}`);
+  /* table */
+  $('mTable').innerHTML = '<tr><th>Metric</th><th>A fixed</th><th>B adaptive</th><th>C + VLM</th><th>B vs A</th></tr>' + METRICS.map(m => {
+    const v = delta(m);
+    return `<tr><td>${m[1]}</td>${RUNS.map(([, r]) => `<td class="${num(r[m[0]]) ? '' : 'nm'}">${fmt(r[m[0]], m[2])}</td>`).join('')}<td class="${v ? '' : 'nm'}" ${v && v.worse ? 'style="background:var(--red)"' : ''}>${v ? v.t : '—'}</td></tr>`;
+  }).join('');
+  growBars();
+}
+function growBars() { requestAnimationFrame(() => $$('#evBars i').forEach(i => i.style.width = (barsOn || still ? i.dataset.w : 0) + '%')); }
+let barsOn = false;
+text($('protocol'), `Protocol: replay identical clips; A and B share one pose model, resolution, thresholds and device; tune on calibration clips only. Pose: ${CONFIG.models.pose.name} ${CONFIG.models.pose.version || '(version not recorded)'}. VLM: ${CONFIG.models.vlm.name}.`);
+$('limits').innerHTML = CONFIG.limitations.map((l, i) => `<div class="lim"><b>${i + 1}</b><span>${esc(l)}</span></div>`).join('');
+$('sources').innerHTML = CONFIG.sources.map(l => `<li>${esc(l)}</li>`).join('');
+
+/* ---------- closing ---------- */
+{ const t = CONFIG.team, r = CONFIG.links.repo;
+  const ok = Object.keys(F).filter(done).length;
+  $('meta').innerHTML = (t.name ? `<span>${esc(t.name)}</span>` : '') + (t.members.length ? `<span>${t.members.map(esc).join(' · ')}</span>` : '') + `<span>${esc(CONFIG.competition)}</span>` + (r ? `<a href="${esc(r)}" target="_blank" rel="noopener">${esc(r.replace('https://', ''))}</a>` : '');
+  text($('closeStatus'), `Build status: ${ok} of ${Object.keys(F).length} listed capabilities implemented. Non-clinical research prototype.`);
+}
+
+/* ---------- selective VLM scene ---------- */
+$('vFig').innerHTML = '<g id="vSkG"></g><g id="vBox" style="transition:transform .6s,opacity .4s"><rect x="262" y="55" width="150" height="190" fill="#121110"/><text x="337" y="155" text-anchor="middle" font-size="14" style="fill:#e4ff3a">OBJECT</text></g>';
+const vUp = skeleton($('vSkG'), {x:200, y:85, s:.75, col:'#121110'});
+let vState = 0, vDead = false;
+function setV(k) {
+  vState = k;
+  $$('#vTabs [data-v]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === k));
+  $('vBox').style.transform = k ? 'translate(0,0)' : 'translate(260px,0)'; $('vBox').style.opacity = k ? 1 : 0;
+  text($('vMsg'), ['Observed movement compared with the saved reference.', 'Cannot assess. Keep the selected shoulder, elbow and hip visible.', vDead ? 'Cannot assess. Keep the selected shoulder, elbow and hip visible. (deterministic prompt)' : 'Still cannot assess. A local model may suggest why; the measurement stays withheld.'][k]);
+  text($('vPose'), ['Handles the task alone: landmarks → angle → repetition state.', 'Abstains: no angle, no count, no comparison across the gap.', 'Keeps abstaining and watches for the joints to return.'][k]);
+  text($('vVlm'), vDead ? 'Unavailable. The core pipeline continues unchanged.' : ['Not called. Zero cost.', 'Not called yet. A brief dropout does not justify it.', done('vlm') ? 'One bounded request on a selected keyframe.' : label(F.vlm) + ': would receive one bounded request on a keyframe. No output is shown here.'][k]);
+}
+$$('#vTabs [data-v]').forEach(b => b.onclick = () => { setV(+b.dataset.v); vManual = true; });
+$('vOff').onclick = () => { vDead = !vDead; $('vOff').setAttribute('aria-pressed', vDead); setV(vState); };
+let vManual = false;
+
+/* ---------- simulation ---------- */
+const S = CONFIG.sim;
+const sim = {t:0, ratio:.4, mode:'auto', fAcc:0, aAcc:0, f:0, a:0, hist:[], running:false};
+const simUpF = skeleton($('skF'), {x:150, y:150, s:.9, col:'#121110', joint:'#fbfaf6'}), simUpA = skeleton($('skA'), {x:150, y:150, s:.9, col:'#121110', joint:'#fbfaf6'});
+const moving = () => sim.mode === 'move' ? true : sim.mode === 'rest' ? false : (sim.t % S.cycleSec) >= (1 - sim.ratio) * S.cycleSec;
+function simAdvance(dt) {
+  while (dt > 0) { const h = Math.min(dt, 1 / 60); dt -= h; sim.t += h;
+    const m = moving(); let pf = 0, pa = 0;
+    sim.fAcc += h * S.fixedHz; sim.aAcc += h * (m ? S.activeHz : S.restHz);
+    while (sim.fAcc >= 1) { sim.fAcc--; sim.f++; pf = 1; }
+    while (sim.aAcc >= 1) { sim.aAcc--; sim.a++; pa = 1; }
+    sim.hist.push([sim.t, pf, pa, m]);
+  }
+  while (sim.hist.length && sim.hist[0][0] < sim.t - 8) sim.hist.shift();
+}
+function drawLane(cv, col, color) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height; g.clearRect(0, 0, W, H);
+  for (const h of sim.hist) { const x = W - (sim.t - h[0]) / 8 * W; if (h[3]) { g.fillStyle = '#2430ff22'; g.fillRect(x, 0, 3, H); } }
+  g.fillStyle = color;
+  for (const h of sim.hist) if (h[col]) g.fillRect(W - (sim.t - h[0]) / 8 * W, 12, 3, H - 24);
+}
+function drawSim() {
+  const m = moving(), ang = m ? wave(sim.t * 3.4, 105) : 14;
+  simUpF(ang); simUpA(ang);
+  text($('nF'), String(sim.f)); text($('nA'), String(sim.a));
+  text($('sF'), `${m ? 'Moving' : 'Resting'} · ${S.fixedHz} Hz`); text($('sA'), `${m ? 'Moving → active' : 'Resting → watch'} · ${m ? S.activeHz : S.restHz} Hz`);
+  drawLane($('cF'), 1, '#121110'); drawLane($('cA'), 2, '#121110');
+}
+function policyText() {
+  const r = sim.mode === 'auto' ? sim.ratio : sim.mode === 'move' ? 1 : 0;
+  const exp = (1 - (r * S.activeHz + (1 - r) * S.restHz) / S.fixedHz) * 100;
+  text($('ratioV'), Math.round(sim.ratio * 100) + '%');
+  const e = Math.round(exp);
+  text($('simPct'), e === 0 ? 'No saving' : e > 0 ? `${e}% fewer calls` : `${-e}% more calls`);
+  $('simPolicy').innerHTML = `Assumed policy: baseline ${S.fixedHz} Hz · active ${S.activeHz} Hz · rest ${S.restHz} Hz<br>Big figure: policy arithmetic at ${Math.round(r * 100)}% activity. Counters: live simulation. Says nothing about energy or accuracy.`;
+}
+function simReset() { Object.assign(sim, {t:0, fAcc:0, aAcc:0, f:0, a:0, hist:[]}); if (still) simAdvance(S.cycleSec); drawSim(); policyText(); }
+$$('.simctl [data-mode]').forEach(b => b.onclick = () => { sim.mode = b.dataset.mode; $$('.simctl [data-mode]').forEach(x => x.setAttribute('aria-pressed', x === b)); simReset(); });
+$('ratio').oninput = e => { sim.ratio = e.target.value / 100; simReset(); };
+$('simReset').onclick = simReset;
+if (still) { $('simStep').hidden = false; $('simStep').onclick = () => { simAdvance(1); drawSim(); }; }
+
+/* ---------- merged scenes ---------- */
+function stagger(el, p) { [...el.querySelectorAll('.rv')].forEach((e, i) => reveal(e, p >= .04 + i * .2)); }
+{ const mk = (id, col, joint) => skeleton($(id), {x:180, y:130, s:1, col, joint});
+  const w = [0, 1, 2, 3].map(i => mk('wf' + i, '#121110')), q = mk('mdQ', '#121110'), m = mk('mdP', '#2430ff');
+  const draw = t => { w[0](wave(t * 1.6, 110)); w[1](105, {angle: true}); w[2](Math.min(105, wave(t * 1.2, 125)), {angle: true}); w[3](105); q(wave(t * 1.1, 105)); m(wave(t * 1.1, 105), {angle: true}); };
+  draw(2.6);
+  if (!still) requestAnimationFrame(function loop(now) { draw(now / 1000); requestAnimationFrame(loop); });
+}
+
+/* ---------- scroll scenes ---------- */
+const scenes = {
+  hero(p) { $('heroL').style.transform = `translateX(${-p * 30}vw)`; $('heroL').style.opacity = 1 - p * 1.5; $('heroSk').style.transform = `translateX(${p * 30}vw) rotate(${p * 8}deg)`; },
+  problem(p) {
+    reveal($('pA'), p > .04); reveal($('pB'), p > .32);
+    text($('probSay'), p < .32 ? 'A person has a stretch or an exercise to practise. At home there is a trainer video, and nobody watching.' : p < .62 ? 'KineEdge takes the pose from that video, then watches the person copy it on camera, full body.' : 'It says out loud what to change. And when it cannot see them, it asks them to step back.');
+  },
+  compute(p) {
+    const q = seg(p, .3, .7); let calls = 0;
+    for (let i = 0; i < N; i++) { const run = kept(i) || i / N > q * 1.02 || q === 0; if (run) calls++; $('fr' + i).setAttribute('fill', run ? '#2430ff' : '#fbfaf6'); $('man' + i).setAttribute('stroke', run ? '#fbfaf6' : '#12111055'); }
+    text($('cnt'), `${calls} / ${N}`); text($('cntL'), q === 0 ? 'frames sent to the pose model: FIXED RATE, even at rest' : q < 1 ? 'switching to adaptive…' : 'ADAPTIVE: full rate in motion, periodic refresh at rest');
+    text($('compSay'), q < .5 ? 'A fixed-rate pipeline pays the same price when nothing is happening.' : 'The hypothesis: spend inference where the movement is, keep a cheap watch elsewhere, and measure what quality that costs.');
+  },
+  teach(p) {
+    const k = Math.min(4, Math.floor(seg(p, .02, .78) * 5));
+    [...$('steps').children].forEach((el, i) => { el.classList.toggle('off', i > k); el.classList.toggle('cur', i === k); });
+    reveal($('tPlot'), k >= 2);
+    $('clRr').setAttribute('width', 680 * seg(p, .28, .5)); $('clOr').setAttribute('width', 680 * seg(p, .66, .86));
+    reveal($('tFile'), k >= 3); reveal($('tObsL'), k >= 4); reveal($('tGap'), p > .84);
+    this.k = k;
+  },
+  arch(p) {
+    const order = ['a0','a1','a2','a3','a4','a5','a6','q0','q1','b0','b1','b2'];
+    order.forEach((id, i) => reveal($(id), p >= i * .06));
+    ARCH.p.forEach((o, i) => o.on = i < 9 ? p > .4 : i < 11 ? p > .52 : p > .62);
+    text($('archSay'), p < .25 ? 'Cheap signal on every frame decides when the pose model is worth running.' : p < .48 ? 'Angles, repetitions and comparison are plain math: fast, repeatable, inspectable.' : p < .62 ? 'If the required joints are not reliably visible, the system abstains instead of guessing.' : 'Pose measures. Qwen, a local vision-language model, words the correction. Text-to-speech says it aloud.');
+  },
+  workflow(p) { const k = still ? 3 : Math.min(3, Math.floor(seg(p, .05, .8) * 4)); [...this.querySelectorAll('.step')].forEach((e, i) => { e.classList.toggle('off', i > k); e.classList.toggle('cur', i === k); }); },
+  studio(p) { stagger(this, p); }, models(p) { stagger(this, p); }, handshake(p) { stagger(this, p); }, results(p) { stagger(this, p); },
+  sim() { if (!this.seen) { this.seen = true; if (!still) simReset(); } }, demo() {}, table() {}, sources() {},
+  vlm(p) { if (!vManual) { const k = p < .3 ? 0 : p < .62 ? 1 : 2; if (k !== vState) setV(k); } },
+  evidence(p) { const on = p > .08; if (on !== barsOn) { barsOn = on; growBars(); } },
+  edge() {},
+  diff(p) { $$('.diff tr.rv').forEach((r, i) => reveal(r, p >= .05 + i * .12)); },
+  close(p) { $('c1').classList.toggle('hide', p >= .34); $('c2').classList.toggle('hide', p < .34 || p >= .68); $('c3').classList.toggle('hide', p < .68); },
+};
+
+/* ---------- navigation ---------- */
+const list = $$('[data-scene]');
+let vis = [], tween = 0;
+const narrow = () => matchMedia('(max-width:860px)').matches;
+const top = el => el.getBoundingClientRect().top + scrollY;
+const span = el => Math.max(0, el.offsetHeight - innerHeight);
+const restOf = el => el.dataset.rest !== undefined ? +el.dataset.rest : el.dataset.scene === 'close' ? 1 : .9;
+const stopOf = el => Math.min(top(el) + (still || (narrow() && el.dataset.scene !== 'close') ? 0 : span(el) * restOf(el)), document.documentElement.scrollHeight - innerHeight);
+function stopTween() { cancelAnimationFrame(tween); tween = 0; }
+const jump = y => scrollTo({top: y, behavior: 'instant'});
+/* arrive at a scene; with play=true the scene animates from its start to its resting state */
+function go(i, play) {
+  i = Math.max(0, Math.min(vis.length - 1, i)); const el = vis[i]; stopTween(); closeMenu();
+  const a = top(el), b = stopOf(el); target = i;
+  if (!play || still || b - a < 4) { jump(b); render(); return; }
+  jump(a); const dur = el.dataset.scene === 'close' ? 4200 : 3000, t0 = performance.now();
+  const stepF = now => { const q = clamp((now - t0) / dur); jump(a + (b - a) * q); render(); tween = q < 1 ? requestAnimationFrame(stepF) : 0; };
+  tween = requestAnimationFrame(stepF); render();
+}
+let target = 0;
+const index = () => { const mid = scrollY + innerHeight * .5; let k = 0; vis.forEach((el, i) => { if (top(el) <= mid) k = i; }); return k; };
+function next() {
+  if (tween) { stopTween(); jump(stopOf(vis[target])); render(); return; }   // first press finishes the animation
+  const i = index();
+  if (!still && scrollY < stopOf(vis[i]) - innerHeight * .15) { go(i, false); return; }
+  go(i + 1, true);
+}
+function prev() { const i = tween ? target : index(); go(i - 1, false); }
+function setMode(m, keep = true) {
+  const here = keep && vis.length ? vis[index()] : null; stopTween();
+  document.body.classList.toggle('pitch', m === 'pitch');
+  $('bPitch').setAttribute('aria-pressed', m === 'pitch'); $('bTech').setAttribute('aria-pressed', m !== 'pitch');
+  vis = list.filter(el => getComputedStyle(el).display !== 'none');
+  $('menuList').innerHTML = vis.map((el, i) => `<li><button data-i="${i}"><b>${String(i + 1).padStart(2, '0')}</b>${el.dataset.chap.replace(/^[\w ]+· /, '').replace(/&/g, '&amp;')}</button></li>`).join('');
+  $$('#menuList button').forEach(b => b.onclick = () => go(+b.dataset.i, true));
+  if (here) { let k = vis.indexOf(here); if (k < 0) k = vis.findIndex(el => list.indexOf(el) > list.indexOf(here)); go(k < 0 ? vis.length - 1 : k, false); }
+  render();
+}
+function closeMenu() { $('menu').classList.remove('open'); $('bMenu').setAttribute('aria-expanded', 'false'); }
+function toggleMenu() { const o = $('menu').classList.toggle('open'); $('bMenu').setAttribute('aria-expanded', o); if (o) $('menuList').querySelector('button').focus(); }
+const goId = id => go(vis.indexOf($(id)), true);
+function fullscreen() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }
+let tStart = 0;
+function toggleTimer() { const el = $('timer'); if (tStart) { tStart = 0; el.style.display = 'none'; } else { tStart = performance.now(); el.style.display = 'inline-block'; } }
+setInterval(() => { if (!tStart) return; const s = Math.floor((performance.now() - tStart) / 1000); text($('timer'), `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} / 3:00`); $('timer').classList.toggle('over', s > 180); }, 250);
+
+$('bPitch').onclick = () => setMode('pitch'); $('bTech').onclick = () => setMode('tech');
+$('bDemo').onclick = () => goId('demo'); $('bEv').onclick = () => goId('evidence');
+$('bMenu').onclick = toggleMenu; $('bFull').onclick = fullscreen;
+/* mouse clicks must not leave a button focused, or Space would re-press it */
+document.addEventListener('click', e => { const b = e.target.closest('button,a'); if (b && e.detail > 0) b.blur(); });
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key, t = e.target;
+  if (t.tagName === 'INPUT' && k !== 'Escape' && k !== 'PageDown' && k !== 'PageUp') return;
+  if ((k === ' ' || k === 'Enter') && /^(BUTTON|A|VIDEO)$/.test(t.tagName)) return;
+  if (t.tagName === 'VIDEO' && k.startsWith('Arrow')) return;
+  const low = k.toLowerCase();
+  if (k === 'Escape') { closeMenu(); if (tween) stopTween(); if (t.blur) t.blur(); return; }
+  if (low === 'c') { toggleMenu(); return; }
+  if ($('menu').classList.contains('open')) return;
+  if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) { e.preventDefault(); if (!e.repeat) next(); }
+  else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) { e.preventDefault(); if (!e.repeat) prev(); }
+  else if (k === 'Home') { e.preventDefault(); go(0, false); }
+  else if (k === 'End') { e.preventDefault(); go(vis.length - 1, false); }
+  else if (low === 'f') fullscreen();
+  else if (low === 'm') setMode(document.body.classList.contains('pitch') ? 'tech' : 'pitch');
+  else if (low === 'd') goId('demo');
+  else if (low === 'e') goId('evidence');
+  else if (low === 't') toggleTimer();
+  else if (low === 'n') $('notes').hidden = !$('notes').hidden;
+});
+['wheel','touchstart','pointerdown'].forEach(ev => addEventListener(ev, () => { if (tween) stopTween(); }, {passive: true}));
+
+const active = new Set();
+let anchor = {el: null, f: 0}, size = innerWidth + 'x' + innerHeight;
+function render() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  $('bar').style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  active.clear();
+  const simEl = list.find(e => e.dataset.scene === 'sim'), sr = simEl.getBoundingClientRect(); if (sr.bottom <= 0 || sr.top >= innerHeight) simEl.seen = false;
+  for (const el of vis) {
+    const r = el.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight) continue;
+    active.add(el.dataset.scene);
+    const p = still || (narrow() && el.dataset.scene !== 'close') ? 1 : clamp(-r.top / Math.max(1, r.height - innerHeight));
+    el.style.setProperty('--gp', p.toFixed(3));
+    scenes[el.dataset.scene].call(el, p);
+  }
+  const i = index();
+  if (vis[i] && size === innerWidth + 'x' + innerHeight) anchor = {el: vis[i], f: (scrollY - top(vis[i])) / vis[i].offsetHeight};
+  if (vis[i]) text($('notes'), vis[i].dataset.note || 'No notes for this screen.');
+  if (vis[i]) { const t = document.createElement('i'); t.innerHTML = vis[i].dataset.chap; text($('chap'), t.textContent); text($('count'), `${i + 1} / ${vis.length}`); }
+}
+addEventListener('scroll', render, {passive: true});
+/* fullscreen and window changes alter every scene height: stay on the same scene at the same progress */
+addEventListener('resize', () => {
+  stopTween();
+  if (anchor.el && vis.includes(anchor.el)) jump(top(anchor.el) + anchor.f * anchor.el.offsetHeight);
+  size = innerWidth + 'x' + innerHeight; render();
+});
+
+/* ---------- animation loop: only what is on screen ---------- */
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now; const t = now / 1000;
+  if (active.has('hero')) { const a = wave(t * 1.6, 112); heroUp(a, {angle: true}); text($('heroDeg'), Math.round(a) + '°'); }
+  if (active.has('problem')) { vidUp(wave(t * 2, 110)); $('vprog').setAttribute('width', (t % 6) / 6 * 480); obsRef(105, {ghost: true}); const a = wave(t * 1.5, 76); obsUp(a); text($('obsMsg'), a > 62 ? '“Raise your left arm higher.” (illustration)' : 'Compares your body with your target pose.'); }
+  if (active.has('teach')) { const k = list.find(e => e.dataset.scene === 'teach').k || 0; teachUp(wave(t * 2, k >= 4 ? 78 : 102), {angle: k >= 2, plain: k < 1}); text($('tSkL'), ['DEMONSTRATION', 'LANDMARKS', 'ARM-TO-TORSO ANGLE', 'DEMONSTRATION → TEMPLATE', 'NEW ATTEMPT'][k]); }
+  if (active.has('arch') && ARCH.p) for (const o of ARCH.p) { o.c.style.display = o.on ? '' : 'none'; if (o.on) { const L = o.path.getTotalLength(), pt = o.path.getPointAtLength(((now * o.speed + o.delay) % 1) * L); o.c.setAttribute('cx', pt.x); o.c.setAttribute('cy', pt.y); } }
+  if (active.has('vlm')) vUp(wave(t * 1.8, 100));
+  if (active.has('sim')) { simAdvance(dt); drawSim(); }
+  requestAnimationFrame(frame);
+}
+function paintStatic() {
+  heroUp(95, {angle: true}); text($('heroDeg'), '95°'); vidUp(100); obsRef(105, {ghost: true}); obsUp(72); teachUp(100, {angle: true}); vUp(90);
+}
+
+renderEvidence();
+setV(0);
+simReset();
+setMode(params.get('mode') === 'tech' ? 'tech' : 'pitch', false);
+paintStatic();
+if (still) { barsOn = true; growBars(); $$('#packets circle').forEach(c => c.remove()); setV(2); } else requestAnimationFrame(frame);
+const hashGo = () => { const el = location.hash && $(location.hash.slice(1)); if (el && vis.includes(el)) go(vis.indexOf(el), true); };
+addEventListener('hashchange', hashGo);
+addEventListener('load', () => { render(); hashGo(); });
+/* team hook: call after editing CONFIG.bench at runtime (e.g. from the console) */
+window.kineedge = { config: CONFIG, refresh: renderEvidence, go, next, prev, mode: setMode, scenes: () => vis.map(v => v.dataset.scene) };
+})();
+</script>
+</body>
+</html>

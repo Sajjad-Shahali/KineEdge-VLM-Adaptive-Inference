@@ -1,16 +1,18 @@
 <div align="center">
 
-# KineEdge
+# KineEdge: VLM Adaptive Inference
 
 **A full-body pose coach that watches you, and speaks. Running locally.**
 
-### ▶ [Open the live presentation](https://sajjad-shahali.github.io/kineedge-showcase/)
+### ▶ [Open the live presentation](https://sajjad-shahali.github.io/KineEdge-VLM-Adaptive-Inference/)
 
-[![KineEdge presentation](media/kineedge-presentation.gif)](https://sajjad-shahali.github.io/kineedge-showcase/)
+[![KineEdge presentation](media/kineedge-presentation.gif)](https://sajjad-shahali.github.io/KineEdge-VLM-Adaptive-Inference/)
 
 [Watch the video (MP4, 55 s)](media/kineedge-presentation.mp4) · [Deck source](presentation/KineEdge_Presentation.html)
 
-[![Live demo](https://img.shields.io/badge/Live%20demo-GitHub%20Pages-2ea44f?logo=github&logoColor=white)](https://sajjad-shahali.github.io/kineedge-showcase/)
+[![Live demo](https://img.shields.io/badge/Live%20demo-GitHub%20Pages-2ea44f?logo=github&logoColor=white)](https://sajjad-shahali.github.io/KineEdge-VLM-Adaptive-Inference/)
+[![Repo](https://img.shields.io/badge/GitHub-KineEdge--VLM--Adaptive--Inference-181717?logo=github)](https://github.com/Sajjad-Shahali/KineEdge-VLM-Adaptive-Inference)
+![Visibility](https://img.shields.io/badge/repo-private%20for%20now-lightgrey)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688?logo=fastapi&logoColor=white)
 ![MediaPipe](https://img.shields.io/badge/MediaPipe-0.10.21-0097A7?logo=google&logoColor=white)
@@ -28,6 +30,8 @@
 
 caLLMe Champ 2026 · Politecnico di Torino · Health & Accessibility track
 
+> **Origin.** This project was originally built by **[Kiana](https://github.com/kiianasalimi)** ([original repository](https://github.com/kiianasalimi/KineEdge-Adaptive-Multimodal-VLM)) for the hackathon submission. This repository is the continued development line; all new work lands here.
+
 </div>
 
 ---
@@ -44,6 +48,7 @@ caLLMe Champ 2026 · Politecnico di Torino · Health & Accessibility track
 - [Measured evidence](#measured-evidence)
 - [Privacy](#privacy)
 - [Limitations](#limitations)
+- [Implemented and planned](#implemented-and-planned)
 - [Project structure](#project-structure)
 - [Credits and license](#credits-and-license)
 
@@ -112,8 +117,8 @@ The vision-language model never changes a measurement, counts a repetition or ju
 **1. Install**
 
 ```powershell
-git clone https://github.com/kiianasalimi/KineEdge-Adaptive-Multimodal-VLM.git
-cd KineEdge-Adaptive-Multimodal-VLM
+git clone https://github.com/Sajjad-Shahali/KineEdge-VLM-Adaptive-Inference.git
+cd KineEdge-VLM-Adaptive-Inference
 uv venv .venv --python 3.12
 uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 ```
@@ -251,6 +256,20 @@ Only abstracts and search snippets of these papers were read. They motivate the 
 - Results come from a high-end laptop and say nothing about affordable hardware or phones.
 - Running with the external network disabled has not been verified.
 
+## Implemented and planned
+
+| Area | Status |
+|---|---|
+| Full-body pose coach, teach-and-repeat: poses from a trainer video or captured by you, compared joint by joint | Implemented |
+| Local Qwen3.5-4B wording of corrections, spoken by browser text-to-speech | Implemented |
+| Adaptive pose scheduling (motion gate, rest and active rates) and framing check | Implemented, rate saving not yet measured on camera |
+| Whole-repetition scoring against a reference movement (time-warped, per-joint and per-phase cues, tempo) | Implemented, tested on synthetic data and one public clip; not yet validated on barbell lifts |
+| Offline benchmarks of pose and model latency | Implemented, see [benchmarks/RESULTS.md](benchmarks/RESULTS.md) |
+| Calibrating the whole-rep score against coach ratings | Planned |
+| 3D pose, automatic exercise recognition, bar-path view | Planned |
+| Heavier pose model when the user is still | Planned |
+| Linux and macOS support | Planned |
+
 ## Project structure
 
 ```text
@@ -268,4 +287,4 @@ Test clips from Wikimedia Commons (not included in this repository): "Jumping Ja
 
 Built with [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker), [Qwen](https://github.com/QwenLM), [LM Studio](https://lmstudio.ai) and [FastAPI](https://fastapi.tiangolo.com).
 
-Released under the [MIT License](LICENSE).
+Original project by [Kiana](https://github.com/kiianasalimi). Released under the [MIT License](LICENSE).
