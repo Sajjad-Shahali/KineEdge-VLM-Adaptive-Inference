@@ -12,7 +12,6 @@
 
 [![Live demo](https://img.shields.io/badge/Live%20demo-GitHub%20Pages-2ea44f?logo=github&logoColor=white)](https://sajjad-shahali.github.io/KineEdge-VLM-Adaptive-Inference/)
 [![Repo](https://img.shields.io/badge/GitHub-KineEdge--VLM--Adaptive--Inference-181717?logo=github)](https://github.com/Sajjad-Shahali/KineEdge-VLM-Adaptive-Inference)
-![Visibility](https://img.shields.io/badge/repo-private%20for%20now-lightgrey)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688?logo=fastapi&logoColor=white)
 ![MediaPipe](https://img.shields.io/badge/MediaPipe-0.10.21-0097A7?logo=google&logoColor=white)
@@ -24,7 +23,7 @@
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)
 ![Inference](https://img.shields.io/badge/Inference-100%25%20local-2ea44f)
 ![Tests](https://img.shields.io/badge/tests-38%20passing-2ea44f?logo=pytest&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-blue)
+[![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE)
 ![Status](https://img.shields.io/badge/Status-hackathon%20prototype-orange)
 ![Medical](https://img.shields.io/badge/Not%20a-medical%20device-red)
 
@@ -287,4 +286,4 @@ Test clips from Wikimedia Commons (not included in this repository): "Jumping Ja
 
 Built with [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker), [Qwen](https://github.com/QwenLM), [LM Studio](https://lmstudio.ai) and [FastAPI](https://fastapi.tiangolo.com).
 
-Original project by [Kiana](https://github.com/kiianasalimi). Released under the [MIT License](LICENSE).
+Original project by [Kiana](https://github.com/kiianasalimi). Released under the [PolyForm Noncommercial License 1.0.0](LICENSE). Kiana's original MIT notice is kept in [NOTICE](NOTICE).
