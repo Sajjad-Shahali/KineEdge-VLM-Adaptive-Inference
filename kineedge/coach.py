@@ -211,7 +211,8 @@ def _assess(target) -> dict:
     return out
 
 
-def _frame(data: bytes, force: bool = False) -> dict:
+def _frame(data: bytes, force: bool = False, rep: dict | None = None) -> dict:
+    """rep: None for the pose coach, or {'watch': joints to keep visible} for whole-repetition mode."""
     img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
     if img is None:
         raise HTTPException(400, "body must be a JPEG")
@@ -223,18 +224,22 @@ def _frame(data: bytes, force: bool = False) -> dict:
         # cheap motion check on every frame decides whether the pose model is worth running
         motion = S.motion.update(img)
         run = force or S.last is None
-        due = S.scheduler.decide(S.t, motion, S.ok, S.hold_since is not None)
+        due = S.scheduler.decide(S.t, motion, S.ok, S.hold_since is not None or bool(rep and rep.get("active")))
         run = run or due
         if run:
             S.landmarks = S.backend.infer(img, S.t) or []
             h, w = img.shape[:2]
             S.angles = measure(S.landmarks, w, h)
             S.pose_calls += 1
-            target = S.poses[S.step]["angles"] if S.poses else None
-            S.ok = visible(target, S.angles)
-            S.last = _assess(target)
+            if rep is None:
+                target = S.poses[S.step]["angles"] if S.poses else None
+                S.ok = visible(target, S.angles)
+                S.last = _assess(target)
+            else:
+                S.ok = visible(rep["watch"], S.angles)
+                S.last = {"closeness": None, "matched": False, "cues": [], "hold": 0.0}
         S.frame = img
-        if S.ok or force or not S.poses:
+        if S.ok or force or not (S.poses or rep is not None):
             if S.lost_since is not None:
                 framing.forget("coach")
             S.lost_since, S.asked = None, False

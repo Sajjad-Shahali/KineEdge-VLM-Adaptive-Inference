@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KineEdge — Whole rep</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/static/app.css">
+<style>
+header,main{max-width:1500px}
+.grid{grid-template-columns:8fr 4fr}
+.coachline{background:var(--blue);color:var(--white);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:16px;font:700 clamp(22px,2.6vw,36px)/1.2 var(--b);min-height:3.6em;margin-bottom:16px}
+#score{font:400 96px/1 var(--d)}
+#cues{padding-left:20px;font-weight:700}
+.bars{display:flex;gap:4px;align-items:flex-end;height:90px;margin-top:8px}
+.bars i{flex:1;background:var(--blue);min-width:6px;border:2px solid var(--ink);display:block}
+.bars i.low{background:var(--red)}
+#refimg{width:100%;display:block;border:3px solid var(--ink);margin-top:8px}
+table.reps{width:100%;border-collapse:collapse;font:600 13px var(--m)}
+table.reps td,table.reps th{border:2px solid var(--ink);padding:4px 6px;text-align:left;vertical-align:top}
+</style></head>
+<body>
+<header><span class="mark">KineEdge<i>.</i></span><span class="tag">Whole rep</span><span class="tag chip" id="health">Checking</span>
+<nav><a href="/">Coach</a><a href="/rep" aria-current="page">Whole rep</a><a href="/story">The story ↗</a></nav></header>
+<main>
+<div class="next">1. Load a reference video of the movement done well (a few repetitions, same camera side as you will use). 2. Press Start live reps and do the movement, or load a video of yourself. Each repetition is scored on the whole path of your joints, not on two poses.</div>
+<div class="row"><button class="primary" id="camBtn">Enable camera</button><button id="refBtn">Reference video</button><input type="file" id="refFile" accept="video/*" hidden>
+<button id="attBtn" disabled>Check a video of me</button><input type="file" id="attFile" accept="video/*" hidden>
+<button class="primary" id="goBtn" disabled>Start live reps</button><button id="clearBtn">Clear reference</button></div>
+<label class="check"><input type="checkbox" id="voice" checked> Speak the coaching aloud (local Windows voice). Frames stay on this computer.</label>
+<div class="grid">
+<section class="camcol"><div class="stagewrap"><div class="stage" id="stage"><video id="video" muted playsinline></video><canvas id="overlay"></canvas>
+<div class="empty" id="empty">Load a reference video, then enable the camera.</div><div class="hud" id="hud" hidden><div class="hudcount" id="count">0</div><div class="tag">reps</div></div></div></div>
+<div class="error" id="error" hidden></div></section>
+<section>
+<div class="coachline" id="coach" aria-live="polite">Your coach will speak here.</div>
+<div class="panel"><span class="kicker">Last repetition: closeness to the reference</span><div id="score">—</div><ul id="cues"><li>No repetition yet.</li></ul><div class="bars" id="bars"></div><p class="tag" id="meta"></p></div>
+<div class="panel"><span class="kicker">Reference</span><p id="ref">None yet.</p><img id="refimg" hidden alt="Reference movement at its turning point"></div>
+<div class="panel" id="report" hidden><span class="kicker">Your video</span><table class="reps" id="table"></table></div>
+<div class="panel"><span class="kicker">Engine</span><p class="tag" id="sched">Waiting for frames.</p><p id="context"></p></div>
+</section></div></main>
+<script src="/static/common.js"></script><script src="/static/rep.js"></script></body></html>

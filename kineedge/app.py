@@ -17,7 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import coach
+from . import coach, rep
 from . import reference as refs
 from .pipeline import Pipeline
 from .pose import MODEL_NAME, ROOT, PoseBackend
@@ -245,11 +245,17 @@ def results():
 
 
 app.include_router(coach.router)
+app.include_router(rep.router)
 
 
 @app.get("/")
 def coach_page():
     return FileResponse(WEB / "coach.html")
+
+
+@app.get("/rep")
+def rep_page():
+    return FileResponse(WEB / "rep.html")
 
 
 @app.get("/story")
