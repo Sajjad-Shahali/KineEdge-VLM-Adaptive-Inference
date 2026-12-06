@@ -228,7 +228,7 @@ Full data: [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md) and [`benchmarks/res
 | Score without training data | Convert the warping distance into a 0-100 score; compared with expert ratings (r = 0.86, 21 subjects) | [Yu et al. 2019](https://consensus.app/papers/details/w:8ab0dcff-0dd5-4335-b1de-735c520c5607/?utm_source=claude_code) |
 | Lifting from ordinary video | Pose landmarks to joint-angle trajectories compared with a reference repetition; camera side matters | [Turner et al. 2026](https://consensus.app/papers/details/w:4629af08-a519-4e0d-8d17-d81c57023394/?utm_source=claude_code) |
 | Smoothing | Low-pass filter whose cut-off rises with speed, so jitter goes without lagging fast movement | [Casiez et al. 2012, 1 euro filter](https://cristal.univ-lille.fr/~casiez/1euro) |
-| Repetition counting | Learned counters exist ([RepNet](https://consensus.app/papers/details/w:e4546ed8-da48-4352-84ec-aea70a27d6a1/?utm_source=claude_code)); a threshold state machine on the main joint is used here because it is light and explainable | Ullah et al. 2025 compare a angle-based counter with RepNet |
+| Repetition counting | Learned counters exist ([RepNet](https://consensus.app/papers/details/w:e4546ed8-da48-4352-84ec-aea70a27d6a1/?utm_source=claude_code)); a threshold state machine on the main joint is used here because it is light and explainable | Ullah et al. 2025 compare an angle-based counter with RepNet |
 | Language feedback | Vision-language coaching benchmarks and form feedback from reference pairs | [FormCoach](https://arxiv.org/html/2508.07501v1), [QEVD](https://arxiv.org/abs/2407.08101), [BioCoach](https://arxiv.org/abs/2603.26938), [AIFit](https://openaccess.thecvf.com/content/CVPR2021/papers/Fieraru_AIFit_Automatic_3D_Human-Interpretable_Feedback_Models_for_Fitness_Training_CVPR_2021_paper.pdf) |
 
 Only abstracts and search snippets of these papers were read. They motivate the design; nothing here reproduces their results.
@@ -236,7 +236,7 @@ Only abstracts and search snippets of these papers were read. They motivate the 
 ## Privacy
 
 - Frames go only to the loopback server and the loopback model. KineEdge does not record video.
-- Target poses of the full-body coach, including their pictures, are saved in `local_data/coach_poses.json`. Single-arm prototype references (angle trajectories) are saved in `local_data/references/`. Both can be deleted in the interface.
+- Target poses of the full-body coach, including their pictures, are saved in `local_data/coach_poses.json`. A whole-rep reference (joint-angle template and one picture) is saved in `local_data/rep_reference.json`. Single-arm prototype references (angle trajectories) are saved in `local_data/references/`. Both can be deleted in the interface.
 - LM Studio keeps its own request log under `.lmstudio/server-logs`. In the log checked during development, image data was truncated to a few characters, while prompts and replies were recorded.
 - MediaPipe is pinned to 0.10.21 because 1.3.0 was observed contacting a Google logging endpoint.
 
