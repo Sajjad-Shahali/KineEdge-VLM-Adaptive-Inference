@@ -292,12 +292,12 @@ body.pitch [data-tech]{display:none}
  </div>
 </section>
 
-<section class="scene" data-scene="studio" data-chap="03 · Two modes" data-note="Point at the live skeleton, the closeness bar, the target picture in the corner and the coach sentence. The second page, Arm lab, is the measured single-arm mode that our benchmark covers." style="height:200vh">
+<section class="scene" data-scene="studio" data-chap="03 · Inside the app" data-note="Point at the live skeleton, the closeness bar, the target picture in the corner and the coach sentence. Then the efficiency panel: it shows when the pose model runs, and the framing panel that appears when the body is out of view." style="height:200vh">
  <div class="pin blue">
   <span class="kicker">New in the app</span>
-  <h2>Two modes.<br>One engine.</h2>
-  <div class="two big"><div class="card rv"><h3>Full-body coach</h3><ul><li>Arms, elbows, hips, knees and side lean compared with the target.</li><li>Skeleton overlay and a closeness percentage.</li><li>One pose is a stretch with a hold timer; several are a routine with reps.</li><li>Poses extracted from video, saved locally, removable.</li><li>Shows the exact image Qwen saw: target beside you.</li><li>Coaching read aloud by the local Windows voice.</li></ul></div><div class="card rv"><h3>Arm lab</h3><ul><li>Teach one arm raise; capture finishes by itself.</li><li>Angle bar with raise and return lines, rep counter, beeps.</li><li>Adaptive pose scheduling, compared against fixed rate.</li><li>Withholds assessment when joints are not visible.</li><li>Vision-model framing check with prompt, reply, time and tokens on screen.</li></ul></div></div>
-  <p class="fine">The benchmark in this deck covers the Arm lab only. The full-body coach has no accuracy benchmark yet.</p>
+  <h2>Full body.<br>Smart engine.</h2>
+  <div class="two big"><div class="card rv"><h3>Full-body coach</h3><ul><li>Arms, elbows, hips, knees and side lean compared with the target.</li><li>Skeleton overlay and a closeness percentage.</li><li>One pose is a stretch with a hold timer; several are a routine with reps.</li><li>Poses extracted from video, saved locally, removable.</li><li>Shows the exact image Qwen saw: target beside you.</li><li>Coaching read aloud by the local Windows voice.</li></ul></div><div class="card rv"><h3>Adaptive engine</h3><ul><li>A cheap motion check decides when the pose model runs: full rate when you move, about 4 Hz when you are still.</li><li>Switch to fixed rate on the page and watch the pose-run count.</li><li>Withholds assessment when joints are not visible: it asks you to step back.</li><li>After 2 s, local Qwen says why it cannot see you; rules answer if Qwen is down.</li></ul></div></div>
+  <p class="fine">The scheduler and framing check were first built and benchmarked in a single-arm prototype. The full-body coach has no accuracy or savings benchmark yet.</p>
  </div>
 </section>
 
@@ -338,7 +338,7 @@ raise your left arm higher
 </section>
 
 <!-- 6 SIMULATION -->
-<section class="scene" data-scene="sim" data-note="Illustration of the scheduling principle, not a result. The Arm lab runs pose at 15 Hz when moving and 4 Hz at rest. Savings depend on how much of a session is rest." data-chap="07 · Adaptive inference" style="height:170vh">
+<section class="scene" data-scene="sim" data-note="Illustration of the scheduling principle, not a result. The coach runs pose at 15 Hz when moving and 4 Hz at rest. Savings depend on how much of a session is rest." data-chap="07 · Adaptive inference" style="height:170vh">
  <div class="pin pap">
   <span class="kicker" style="background:var(--red);color:var(--ink)">Illustrative workload simulation · not experimental data</span>
   <h2>AI that knows when to think.</h2>
@@ -376,7 +376,7 @@ raise your left arm higher
 </section>
 
 <!-- 4 TEACH & REPEAT -->
-<section class="scene" data-tech data-scene="teach" data-note="Arm lab: teach one movement, then repeat it." data-chap="09 · Teach &amp; Repeat" style="height:240vh">
+<section class="scene" data-tech data-scene="teach" data-note="Single-arm prototype: teach one movement, then repeat it." data-chap="09 · Teach &amp; Repeat" style="height:240vh">
  <div class="pin pap">
   <span class="kicker">Teach &amp; Repeat <span class="badge" data-f="teachRepeat"></span></span>
   <h2>One demonstration.<br><span style="color:var(--blue)">A personal reference.</span></h2>
@@ -388,14 +388,14 @@ raise your left arm higher
    <div class="step"><b>4 Save</b><span>small local files. No weights retrained</span></div>
    <div class="step"><b>5 Repeat</b><span>match the pose, hold it, count reps</span></div>
   </div>
-  <p class="fine">Schematic curves of the Arm lab, not recorded data. Matching a reference does not mean a movement is medically correct or safe.</p>
+  <p class="fine">Schematic curves of the single-arm prototype, not recorded data. Matching a reference does not mean a movement is medically correct or safe.</p>
  </div>
 </section>
 
 <!-- 7 SELECTIVE VLM (tech) -->
-<section class="scene" data-scene="vlm" data-note="If joints are missing we do not score. In our no-person test: zero reps, no angle, and the model correctly said no person was visible. In the full-body coach you are asked to step back. Not a medical device." data-chap="10 · Robustness">
+<section class="scene" data-scene="vlm" data-note="If joints are missing we do not score. In our single-arm prototype’s no-person test: zero reps, no angle, and the model correctly said no person was visible. In the full-body coach you are asked to step back. Not a medical device." data-chap="10 · Robustness">
  <div class="pin red">
-  <span class="kicker">Robustness · Arm lab framing check <span class="badge" data-f="vlm"></span></span>
+  <span class="kicker">Robustness · framing check <span class="badge" data-f="vlm"></span></span>
   <h2>Can’t see it?<br>Don’t score it.</h2>
   <div class="tabs" id="vTabs">
    <button class="btn" data-v="0">1 · Normal movement</button>
@@ -416,7 +416,7 @@ raise your left arm higher
     <div class="card"><b>One real coach exchange</b>Measured: raise both arms higher (137°, 134°). Qwen replied “Raise your arms higher now!” in 463 ms. Single sample; this slide itself runs no model.</div>
    </div>
   </div>
-  <p class="fine">Detect → abstain → recover. Compare with the person’s own reference; never prescribe or diagnose. Tested with a clip containing no person: 0 reps, no angle shown, framing check answered “person outside frame”.</p>
+  <p class="fine">Detect → abstain → recover. Compare with the person’s own reference; never prescribe or diagnose. Single-arm prototype, clip containing no person: 0 reps, no angle shown, framing check answered “person outside frame”.</p>
  </div>
 </section>
 
@@ -449,7 +449,7 @@ raise your left arm higher
 
 <section class="scene" data-scene="results" data-chap="13 · Per-clip results" data-note="Say it plainly: adaptive saved nothing on continuous repetitions, and 62 percent of pose calls when nobody was in view. Counts matched in both modes. Our simple rules beat the model on framing, which is why geometry measures and the model only talks. Public clips, small sample, high-end laptop, no energy measurement." style="height:200vh">
  <div class="pin pap">
-  <span class="kicker">Evidence · Arm lab · median of 3 runs on identical frames</span>
+  <span class="kicker">Evidence · single-arm prototype · median of 3 runs on identical frames</span>
   <h2>Including <span style="color:var(--red)">where it loses.</span></h2>
   <div class="wide rv tblscroll"><table class="res"><tr><th>Input</th><th>Mode</th><th>Pose calls</th><th>Reps</th><th>Pipeline s</th><th>CPU s</th><th>Pose p95 ms</th></tr><tr><td>Long clip (39 reps)</td><td>fixed</td><td>546</td><td>39</td><td>6.97</td><td>20.17</td><td>12.7</td></tr><tr><td>Long clip (39 reps)</td><td>adaptive</td><td>546</td><td>39</td><td>7.03</td><td>19.72</td><td>12.8</td></tr><tr><td>Second person (8 reps)</td><td>fixed</td><td>90</td><td>8</td><td>1.16</td><td>2.77</td><td>12.5</td></tr><tr><td>Second person (8 reps)</td><td>adaptive</td><td>90</td><td>8</td><td>1.13</td><td>2.83</td><td>12.4</td></tr><tr><td>No person</td><td>fixed</td><td>174</td><td>0</td><td>2.74</td><td>4.73</td><td>16.0</td></tr><tr><td>No person</td><td>adaptive</td><td>66</td><td>0</td><td>1.09</td><td>3.14</td><td>15.5</td></tr></table></div>
   <div class="two"><div class="card rv"><b>Framing check, 8 images</b><br>Simple rules <b>7/8</b>, Qwen <b>6/8</b> (5/8 in an earlier run). Qwen missed both cropped-limb images. Median 383 ms.</div><div class="card rv"><b>Pose while Qwen is busy</b><br>p95 12.7 → 14.2 ms with back-to-back requests; reps stayed 39/39. GPU memory peak 8008 MiB (whole GPU).</div></div>
@@ -507,7 +507,7 @@ raise your left arm higher
   <div class="stack">
    <div id="c1"><h2>The right<br>intelligence.</h2></div>
    <div id="c2" class="hide"><h2><mark>At the right<br>moment.</mark></h2></div>
-   <div id="c3" class="hide final"><h2>Kine<span>Edge</span></h2><p class="tag">Smarter movement, smaller models.<br>Runs on this computer.</p><div class="three end"><div class="card"><h3>Your pose, your target</h3><p>Taken from any video or from yourself. No model retraining.</p></div><div class="card"><h3>Measure cheap, speak smart</h3><p>CPU pose and geometry; a local vision-language model every few seconds.</p></div><div class="card"><h3>Compute only when useful</h3><p>Adaptive scheduling and abstention, measured in the Arm lab.</p></div></div><p class="fine" style="margin-inline:auto">Health Track prototype · Not clinically validated · Offline run with external network disabled not yet verified. MediaPipe pinned to 0.10.21 after 1.3.0 was seen contacting Google. Test clips: Wikimedia Commons, CC BY 3.0 and CC0.</p><p class="fine" id="closeStatus" style="margin-inline:auto"></p><div class="meta" id="meta"></div></div>
+   <div id="c3" class="hide final"><h2>Kine<span>Edge</span></h2><p class="tag">Smarter movement, smaller models.<br>Runs on this computer.</p><div class="three end"><div class="card"><h3>Your pose, your target</h3><p>Taken from any video or from yourself. No model retraining.</p></div><div class="card"><h3>Measure cheap, speak smart</h3><p>CPU pose and geometry; a local vision-language model every few seconds.</p></div><div class="card"><h3>Compute only when useful</h3><p>Adaptive scheduling and abstention, benchmarked on the single-arm prototype.</p></div></div><p class="fine" style="margin-inline:auto">Health Track prototype · Not clinically validated · Offline run with external network disabled not yet verified. MediaPipe pinned to 0.10.21 after 1.3.0 was seen contacting Google. Test clips: Wikimedia Commons, CC BY 3.0 and CC0.</p><p class="fine" id="closeStatus" style="margin-inline:auto"></p><div class="meta" id="meta"></div></div>
   </div>
  </div>
 </section>
@@ -548,7 +548,7 @@ const CONFIG = {
   },
   bench: {
     benchHardware: 'Core Ultra 9 275HX laptop (pose on CPU), other work running',
-    sampleSize:    'Arm lab only · 3 public Wikimedia clips · 47 reps · 2 people + 1 no-person clip · median of 3 runs. Bars are totals over all three clips. Pose p95 per clip 12.4–16.0 ms',
+    sampleSize:    'Single-arm prototype only · 3 public Wikimedia clips · 47 reps · 2 people + 1 no-person clip · median of 3 runs. Bars are totals over all three clips. Pose p95 per clip 12.4–16.0 ms',
     source:        'benchmarks/results.json, 2026-12-05 14:20',
     //             A = fixed-rate Lite     B = adaptive Lite      C = adaptive + VLM (not run under this protocol)
     fixed:    { poseCalls:810, latencyP50:null, latencyP95:null, cpuSec:27.67, cpuUtil:null, gpuUtil:null, ramMB:297.9, vramMB:null, countAccuracy:100.0, countMAE:0.0, missedReps:0, trackingLoss:null, abstention:null, coverage:null, vlmCalls:null, vlmTokens:null },
@@ -559,9 +559,9 @@ const CONFIG = {
   sim: { fixedHz: 15, activeHz: 15, restHz: 4, cycleSec: 6 },
   limitations: [
     'No clinical validation, diagnosis, prescription or safety guarantee.',
-    'One person. Full-body coach compares 2D joint angles from the front and has no accuracy benchmark.',
+    'One person. Full-body coach compares 2D joint angles from the front; no accuracy or scheduling-savings benchmark yet.',
     '2D camera angles only; not a clinical 3D joint measurement.',
-    'Benchmark covers the Arm lab: public jumping-jack and ant clips, machine-assisted rep counts, not independently verified; no patients.',
+    'Benchmark covers the single-arm prototype: public jumping-jack and ant clips, machine-assisted rep counts, not independently verified; no patients.',
     'Framing check, 8 images: simple rules 7/8, vision model 6/8.',
     'Running with the network disabled is not verified. No energy measurement.',
     'Results on a high-end laptop do not show performance on cheap hardware or phones.'
@@ -677,7 +677,7 @@ const ARCH = {};
   const path = (id, d, col, dash) => `<path id="${id}" d="${d}" fill="none" stroke="${col}" stroke-width="4" ${dash ? 'stroke-dasharray="10 8"' : ''}/>`;
   const vlmOn = done('vlm'), vc = '#ff4a1c';
   let s = path('w1', 'M 140 106 H 1060', '#fbfaf655') + path('w2', 'M 560 152 V 292', '#ff4a1c') + path('w3', 'M 640 338 H 730', vc, !vlmOn) + path('w4', 'M 910 338 H 1000', vc, !vlmOn) + path('w5', 'M 480 338 H 115 V 152', '#ff4a1c');
-  s += `<path d="M 1000 60 V 28 H 395 V 56" fill="none" stroke="#e4ff3a" stroke-width="3" stroke-dasharray="4 7"/><text x="700" y="18" text-anchor="middle" font-size="13" style="fill:#e4ff3a">ARM LAB: MOVEMENT STATE + TRACKING QUALITY SET THE NEXT SAMPLING RATE</text>`;
+  s += `<path d="M 1000 60 V 28 H 395 V 56" fill="none" stroke="#e4ff3a" stroke-width="3" stroke-dasharray="4 7"/><text x="700" y="18" text-anchor="middle" font-size="13" style="fill:#e4ff3a">MOVEMENT STATE + TRACKING QUALITY SET THE NEXT SAMPLING RATE</text>`;
   s += node('a0', 0, 60, 140, 'Camera', 'frames, local', '#fbfaf6') + node('a1', 160, 60, 150, 'Motion', 'cheap · every frame', '#e4ff3a') + node('a2', 330, 60, 150, 'Scheduler', 'rules + hysteresis', '#e4ff3a') +
        node('a3', 500, 60, 140, 'Pose Lite', 'when due', '#2430ff', '#fbfaf6') + node('a4', 660, 60, 150, 'Features', 'deterministic math', '#fbfaf6') + node('a5', 830, 60, 160, 'Compare', 'state machine + ref', '#fbfaf6') + node('a6', 1010, 60, 150, 'Feedback', 'descriptive only', '#fbfaf6');
   s += `<text x="545" y="222" text-anchor="end" font-size="13" style="fill:#ff4a1c">JOINTS NOT RELIABLY VISIBLE</text>`;
@@ -685,7 +685,7 @@ const ARCH = {};
   s += node('q0', 770, 172, 220, 'Qwen3.5-4B', 'local VLM · words the fix', '#c9a7ff') + node('q1', 1030, 172, 160, 'Speech', 'local text-to-speech', '#c9a7ff');
   s += `<text x="760" y="214" text-anchor="end" font-size="12" style="fill:#c9a7ff">FULL-BODY COACH</text><text x="760" y="232" text-anchor="end" font-size="12" style="fill:#fbfaf6">every ~3.5 s</text>`;
   s += node('b0', 480, 292, 160, 'Abstain', 'no score · reposition', '#ff4a1c') + node('b1', 730, 292, 180, 'Local VLM', vlmOn ? 'Qwen · framing check' : label(F.vlm).toUpperCase() + ' · rare', '#121110', '#ff4a1c', !vlmOn) + node('b2', 1000, 292, 180, 'Context', 'why can’t it see?', '#121110', '#fbfaf6', !vlmOn);
-  s += `<text x="820" y="403" text-anchor="middle" font-size="12" style="fill:#ff4a1c">Arm lab: only if tracking stays lost</text>`;
+  s += `<text x="820" y="403" text-anchor="middle" font-size="12" style="fill:#ff4a1c">only if tracking stays lost</text>`;
   s += [['#e4ff3a','every frame · cheap'],['#2430ff','scheduled pose model'],['#fbfaf6','deterministic math'],['#ff4a1c','uncertainty branch'],['#c9a7ff','coach: words + voice']].map(([c, t], i) => `<rect x="${20 + i * 238}" y="418" width="16" height="16" fill="${c}" stroke="#fbfaf6"/><text x="${44 + i * 238}" y="431" font-size="13">${t}</text>`).join('');
   s += '<g id="packets"></g>';
   $('archFig').innerHTML = s;

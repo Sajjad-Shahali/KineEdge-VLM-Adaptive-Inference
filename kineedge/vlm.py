@@ -43,6 +43,26 @@ PROMPT = (
     "Also describe in at most 15 words what is visibly in the image. No medical comments.\n"
     'Reply with JSON only: {{"category": "...", "observation": "..."}}'
 )
+BODY = "body"  # full-body coach, instead of one arm
+BODY_EXPLANATIONS = {**EXPLANATIONS,  # spoken to the person, so second person
+                     "person_outside_frame": "You may be outside the camera frame.",
+                     "insufficient_lighting": "It may be too dark for me to see you.",
+                     "unclear": "I cannot tell why I cannot see you.",
+                     "limb_cropped": "Part of your body may be cut off by the frame edge.",
+                     "possible_obstruction": "Something may be blocking the view of part of your body.",
+                     "no_obvious_issue": "No obvious visual issue found. Try showing your whole body."}
+BODY_PROMPT = (
+    "You check camera framing for a full-body movement coach. Needed in view: the person's shoulders, hips, "
+    "knees and ankles. Look only at this image and pick exactly one category:\n"
+    "person_outside_frame: no person, or almost none of the person, is visible\n"
+    "limb_cropped: a person is visible but part of the body is cut off by the image edge\n"
+    "possible_obstruction: an object hides part of the body\n"
+    "insufficient_lighting: the image is too dark to see the person\n"
+    "no_obvious_issue: the whole body is clearly visible\n"
+    "unclear: cannot decide\n"
+    "Also describe in at most 15 words what is visibly in the image. No medical comments.\n"
+    'Reply with JSON only: {"category": "...", "observation": "..."}'
+)
 SCHEMA = {"type": "json_schema", "json_schema": {"name": "framing", "strict": True, "schema": {
     "type": "object", "additionalProperties": False, "required": ["category", "observation"],
     "properties": {"category": {"type": "string", "enum": list(CATEGORIES)},
@@ -98,11 +118,12 @@ def classify(frame_bgr, side: str, model: str, base: str = BASE_URL, timeout: fl
     ok, jpg = cv2.imencode(".jpg", frame_bgr, [cv2.IMWRITE_JPEG_QUALITY, 85])
     if not ok:
         raise ValueError("could not encode keyframe")
+    prompt = BODY_PROMPT if side == BODY else PROMPT.format(side=side)
     payload = {
         "model": model, "temperature": 0, "max_tokens": 160, "response_format": SCHEMA,
         "reasoning_effort": "none", "chat_template_kwargs": {"enable_thinking": False},
         "messages": [{"role": "user", "content": [
-            {"type": "text", "text": PROMPT.format(side=side)},
+            {"type": "text", "text": prompt},
             {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(jpg.tobytes()).decode()}},
         ]}],
     }
@@ -112,11 +133,13 @@ def classify(frame_bgr, side: str, model: str, base: str = BASE_URL, timeout: fl
     choice = body["choices"][0]
     out = parse_output(choice["message"].get("content") or "")
     usage = body.get("usage") or {}
+    if side == BODY:
+        out["explanation"] = BODY_EXPLANATIONS[out["category"]]
     out.update(model=body.get("model", model), latency_ms=round(latency, 1),
                prompt_tokens=usage.get("prompt_tokens"), completion_tokens=usage.get("completion_tokens"),
                client_cpu_ms=round((time.process_time() - cpu) * 1000, 1),
                finish_reason=choice.get("finish_reason"),
-               raw_reply=(choice["message"].get("content") or "")[:600], prompt=PROMPT.format(side=side),
+               raw_reply=(choice["message"].get("content") or "")[:600], prompt=prompt,
                image="data:image/jpeg;base64," + base64.b64encode(jpg.tobytes()).decode())
     return out
 

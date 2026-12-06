@@ -21,7 +21,7 @@
 ![JavaScript](https://img.shields.io/badge/Frontend-vanilla%20JS-F7DF1E?logo=javascript&logoColor=black)
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)
 ![Inference](https://img.shields.io/badge/Inference-100%25%20local-2ea44f)
-![Tests](https://img.shields.io/badge/tests-23%20passing-2ea44f?logo=pytest&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-38%20passing-2ea44f?logo=pytest&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 ![Status](https://img.shields.io/badge/Status-hackathon%20prototype-orange)
 ![Medical](https://img.shields.io/badge/Not%20a-medical%20device-red)
@@ -61,36 +61,45 @@ A trainer video can show you a stretch or an exercise. It cannot see whether you
 - One pose becomes a stretch with a hold timer; several poses become a routine with repetitions.
 - A local vision-language model words one short correction, and the browser's local voice reads it aloud.
 
-### Arm lab (`/arm`)
+### Whole rep (`/rep`)
 
-- Teach one front-view arm raise; capture finishes by itself.
-- Angle bar with raise and return lines, repetition counter and beeps.
-- Adaptive pose scheduling: 15 Hz while moving, 4 Hz at rest.
-- Withholds assessment when the required joints are not visible.
-- After 2 s of unreliable tracking, one keyframe goes to the vision-language model to describe the framing.
+For movements where the whole path matters, such as a press, a squat or a row, not just the start and end positions.
+
+1. Load a reference video of the movement done well, a few repetitions, filmed from the side you will use. KineEdge cuts it into repetitions and builds a template of how every joint moves during one repetition.
+2. Do the movement live, or load a video of yourself. Each repetition is aligned to the template and scored on the whole path of your joints.
+3. For each repetition you get a closeness score, the joints that differed and in which half of the movement, and the tempo against the reference. The local model words one spoken correction from those measurements; its sentence is dropped if it talks about something else.
+
+The score is `100 * exp(-mean deviation / 1.2)`, where the deviation is measured in joint tolerances. It is an engineering mapping, not calibrated against coaches. A good repetition on a different day can score lower if the camera moved.
+
+### Adaptive engine
+
+- A cheap motion check decides when the pose model runs: full rate while you move (up to 15 Hz), about 4 Hz while you are still. A selector on the page switches to fixed rate, and the page shows on how many frames the pose model ran.
+- When too few joints are visible the coach gives no score and asks you to step back.
+- After 2 s of that, one picture goes to the local vision-language model, which says why it cannot see you (outside the frame, cut off, blocked, too dark). Simple rules answer if the model is unavailable.
+
+These ideas were first built and benchmarked in a single-arm prototype (see [Measured evidence](#measured-evidence)). The full-body coach itself has no accuracy or savings benchmark yet.
 
 ## How it works
 
 ```mermaid
 flowchart LR
     C[Camera or video] --> M[Motion check]
-    M --> S[Scheduler<br/>Arm lab]
+    M --> S[Scheduler]
     S --> P[MediaPipe Pose Lite<br/>CPU]
-    C -. full-body coach .-> P
     P --> F[Joint angles]
     F --> K[Compare with target]
     K --> Q[Qwen3.5-4B<br/>local VLM]
     Q --> V[Local text-to-speech]
     K --> U[On-screen feedback]
-    P -- joints unreliable --> A[Abstain]
-    A -- Arm lab, after 2 s --> Q
+    P -- joints unreliable --> A[Step back]
+    A -- after 2 s --> Q
 ```
 
 | Component | Role |
 |---|---|
 | MediaPipe Pose Landmarker Lite (float16) | Body landmarks, on the CPU |
-| KineEdge geometry | 2D joint angles, matching, holds and repetitions |
-| Qwen3.5-4B (Q4_K_M GGUF + mmproj) | Words the correction from the target picture, the current picture and the measured differences; checks framing in the Arm lab |
+| KineEdge geometry | 2D joint angles, matching, holds and repetitions, motion-based pose scheduling |
+| Qwen3.5-4B (Q4_K_M GGUF + mmproj) | Words the correction from the target picture, the current picture and the measured differences; explains why the body cannot be seen |
 | Browser speech synthesis | Reads the sentence with a local Windows voice |
 | FastAPI + vanilla HTML/CSS/JS | Loopback-only server and interface |
 
@@ -136,8 +145,8 @@ Open http://127.0.0.1:8000/ and allow the camera.
 | Page | Address |
 |---|---|
 | Full-body coach | http://127.0.0.1:8000/ |
-| Arm lab | http://127.0.0.1:8000/arm |
-| In-app story (Arm lab) | http://127.0.0.1:8000/story |
+| Whole rep | http://127.0.0.1:8000/rep |
+| In-app story | http://127.0.0.1:8000/story |
 
 1. Load a trainer video, or turn on the camera and capture a pose.
 2. Remove any pose you do not want.
@@ -154,14 +163,14 @@ Open http://127.0.0.1:8000/ and allow the camera.
 | `KINEEDGE_VLM_MODEL` | `qwen3.5-4b` | Model identifier |
 | `KINEEDGE_VLM` | `on` | `off` disables the model (degraded fallback) |
 | `KINEEDGE_POSE_MODEL` | `local_data/models/pose_landmarker_lite.task` | Pose model file |
-| `KINEEDGE_REF_DIR` | `local_data/references` | Saved Arm lab references |
+| `KINEEDGE_REF_DIR` | `local_data/references` | Saved single-arm prototype references |
 
 ## HTTP API
 
 | Method and path | Purpose |
 |---|---|
 | `GET /api/health` | Pose and model status |
-| `POST /api/session` | Start an Arm lab session |
+| `POST /api/session` | Start a single-arm prototype session (used by the benchmarks) |
 | `POST /api/session/{sid}/frame` | Send one frame |
 | `POST /api/session/{sid}/finish`, `/stop` | End a recording or session |
 | `GET`, `POST /api/session/{sid}/context` | Framing check |
@@ -173,10 +182,14 @@ Open http://127.0.0.1:8000/ and allow the camera.
 | `GET`, `DELETE /api/coach/poses`, `DELETE /api/coach/poses/{index}` | Manage target poses |
 | `POST /api/coach/capture`, `/restart` | Capture a pose, restart a routine |
 | `POST /api/coach/advice` | One coaching sentence |
+| `GET`, `DELETE /api/rep/reference` | The reference movement |
+| `POST /api/rep/scan?kind=reference\|attempt&t=`, `/api/rep/scan/finish?kind=` | Read a video frame by frame, then build the reference or score every repetition |
+| `POST /api/rep/start`, `/api/rep/frame`, `/api/rep/advice` | Live repetitions and one spoken correction |
+| `POST /api/coach/scheduler?mode=adaptive\|fixed` | Choose when the pose model runs |
 
 ## Measured evidence
 
-Arm lab only. Fixed-rate against adaptive pose scheduling on identical frames, median of 3 runs.
+Single-arm prototype only, not the full-body coach. Fixed-rate against adaptive pose scheduling on identical frames, median of 3 runs.
 
 | Input | Mode | Pose calls | Reps | Pipeline s | CPU s | Pose p95 ms |
 |---|---|---:|---:|---:|---:|---:|
@@ -207,10 +220,23 @@ Full data: [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md) and [`benchmarks/res
 .venv\Scripts\python.exe -m pytest -q
 ```
 
+## Literature behind the design
+
+| Part | Idea used | Source |
+|---|---|---|
+| Whole-repetition comparison | Joint-angle trajectories aligned with dynamic time warping against a reference | [Ullah et al. 2025](https://consensus.app/papers/details/w:66fd217c-563f-44b1-92ab-c1393a8c4faa/?utm_source=claude_code), [Smakova et al. 2026](https://consensus.app/papers/details/w:2cfa14bd-aba0-42d6-9d0e-6ef2bd45e2d5/?utm_source=claude_code) |
+| Score without training data | Convert the warping distance into a 0-100 score; compared with expert ratings (r = 0.86, 21 subjects) | [Yu et al. 2019](https://consensus.app/papers/details/w:8ab0dcff-0dd5-4335-b1de-735c520c5607/?utm_source=claude_code) |
+| Lifting from ordinary video | Pose landmarks to joint-angle trajectories compared with a reference repetition; camera side matters | [Turner et al. 2026](https://consensus.app/papers/details/w:4629af08-a519-4e0d-8d17-d81c57023394/?utm_source=claude_code) |
+| Smoothing | Low-pass filter whose cut-off rises with speed, so jitter goes without lagging fast movement | [Casiez et al. 2012, 1 euro filter](https://cristal.univ-lille.fr/~casiez/1euro) |
+| Repetition counting | Learned counters exist ([RepNet](https://consensus.app/papers/details/w:e4546ed8-da48-4352-84ec-aea70a27d6a1/?utm_source=claude_code)); a threshold state machine on the main joint is used here because it is light and explainable | Ullah et al. 2025 compare an angle-based counter with RepNet |
+| Language feedback | Vision-language coaching benchmarks and form feedback from reference pairs | [FormCoach](https://arxiv.org/html/2508.07501v1), [QEVD](https://arxiv.org/abs/2407.08101), [BioCoach](https://arxiv.org/abs/2603.26938), [AIFit](https://openaccess.thecvf.com/content/CVPR2021/papers/Fieraru_AIFit_Automatic_3D_Human-Interpretable_Feedback_Models_for_Fitness_Training_CVPR_2021_paper.pdf) |
+
+Only abstracts and search snippets of these papers were read. They motivate the design; nothing here reproduces their results.
+
 ## Privacy
 
 - Frames go only to the loopback server and the loopback model. KineEdge does not record video.
-- Target poses of the full-body coach, including their pictures, are saved in `local_data/coach_poses.json`. Arm lab references (angle trajectories) are saved in `local_data/references/`. Both can be deleted in the interface.
+- Target poses of the full-body coach, including their pictures, are saved in `local_data/coach_poses.json`. A whole-rep reference (joint-angle template and one picture) is saved in `local_data/rep_reference.json`. Single-arm prototype references (angle trajectories) are saved in `local_data/references/`. Both can be deleted in the interface.
 - LM Studio keeps its own request log under `.lmstudio/server-logs`. In the log checked during development, image data was truncated to a few characters, while prompts and replies were recorded.
 - MediaPipe is pinned to 0.10.21 because 1.3.0 was observed contacting a Google logging endpoint.
 
@@ -218,7 +244,8 @@ Full data: [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md) and [`benchmarks/res
 
 - Not a medical device. No clinical validation, diagnosis, prescription or safety guarantee.
 - One person. Comparison is 2D, so match the camera angle of the target.
-- The full-body coach has no accuracy benchmark, and the quality of its sentences has not been scored.
+- Whole rep mode is checked on synthetic movements and one public jumping-jack clip, not on barbell lifts or against coach ratings. It needs a side view: Turner et al. report that non-side views distort 2D joint angles.
+- The full-body coach has no accuracy benchmark, no measured savings from its scheduler, and the quality of its sentences has not been scored.
 - Benchmarks use public jumping-jack and ant videos, not rehabilitation footage. Repetition counts were produced in a single machine-assisted pass and not independently verified.
 - Call and CPU-time reductions are not energy measurements.
 - Results come from a high-end laptop and say nothing about affordable hardware or phones.
@@ -227,8 +254,8 @@ Full data: [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md) and [`benchmarks/res
 ## Project structure
 
 ```text
-kineedge/       server, pose, geometry, scheduler, coach, vision-language worker
-web/            full-body coach, Arm lab and story pages
+kineedge/       server, pose, geometry, scheduler, coach, whole-rep analysis, vision-language worker
+web/            full-body coach, whole-rep page and story pages
 benchmarks/     offline runner, model evaluation, results
 tests/          unit and API tests
 presentation/   interactive presentation deck

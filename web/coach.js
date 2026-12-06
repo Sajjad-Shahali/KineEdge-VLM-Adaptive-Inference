@@ -86,6 +86,7 @@ $("goBtn").onclick = async () => {
   showPoses(0); buttons();
 };
 function showTarget(step) { const t = $("target"); t.hidden = !poses[step]; if (poses[step]) t.src = poses[step].image; }
+$("schedMode").onchange = () => api("/api/coach/scheduler?mode=" + $("schedMode").value, { method: "POST" }).catch(e => err(e.message));
 $("fullBtn").onclick = () => document.fullscreenElement ? document.exitFullscreen() : $("wrap").requestFullscreen();
 async function advise() {
   thinking = true; $("meta").textContent = "Qwen is looking…";
@@ -111,6 +112,9 @@ async function loop(my) {
         const r = await api("/api/coach/frame", { method: "POST", body: jpeg() });
         if (my !== gen) return;
         draw(r.landmarks, r.matched);
+        $("sched").textContent = `${r.scheduler.state === "rest" ? "Resting" : "Active"} · up to ${r.scheduler.target_hz} Hz · pose ran on ${r.pose_calls} of ${r.frames} frames`;
+        $("contextPanel").hidden = !r.context;
+        if (r.context) { $("context").textContent = r.context.explanation + (r.context.observation ? " " + r.context.observation : ""); $("contextMeta").textContent = r.context.source ? r.context.source + (r.context.latency_ms ? ` · ${Math.round(r.context.latency_ms)} ms` : "") : ""; }
         $("score").textContent = r.closeness == null ? "—" : r.closeness + "%"; $("fill").style.width = (r.closeness || 0) + "%";
         const list = r.cues.length ? r.cues : [r.matched ? "Matching. Hold it." : poses.length ? "—" : `I see ${r.joints} of 9 body angles.`];
         $("cues").replaceChildren(...list.map(t => el("li", t)));
@@ -132,6 +136,7 @@ async function loop(my) {
 (async () => {
   try {
     const h = await api("/api/health"); $("health").textContent = h.vlm_status === "ready" ? "Pose + Qwen ready" : "VLM " + h.vlm_status; $("health").classList.add(h.vlm_status === "ready" ? "ok" : "bad");
+    await api("/api/coach/scheduler?mode=" + $("schedMode").value, { method: "POST" });
     poses = (await api("/api/coach/poses")).poses; showPoses(); buttons();
     speechSynthesis.getVoices();
   } catch (e) { err(e.message); }
