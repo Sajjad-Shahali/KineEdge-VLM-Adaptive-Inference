@@ -21,7 +21,7 @@
 ![JavaScript](https://img.shields.io/badge/Frontend-vanilla%20JS-F7DF1E?logo=javascript&logoColor=black)
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)
 ![Inference](https://img.shields.io/badge/Inference-100%25%20local-2ea44f)
-![Tests](https://img.shields.io/badge/tests-23%20passing-2ea44f?logo=pytest&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-27%20passing-2ea44f?logo=pytest&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 ![Status](https://img.shields.io/badge/Status-hackathon%20prototype-orange)
 ![Medical](https://img.shields.io/badge/Not%20a-medical%20device-red)
@@ -61,36 +61,35 @@ A trainer video can show you a stretch or an exercise. It cannot see whether you
 - One pose becomes a stretch with a hold timer; several poses become a routine with repetitions.
 - A local vision-language model words one short correction, and the browser's local voice reads it aloud.
 
-### Arm lab (`/arm`)
+### Adaptive engine
 
-- Teach one front-view arm raise; capture finishes by itself.
-- Angle bar with raise and return lines, repetition counter and beeps.
-- Adaptive pose scheduling: 15 Hz while moving, 4 Hz at rest.
-- Withholds assessment when the required joints are not visible.
-- After 2 s of unreliable tracking, one keyframe goes to the vision-language model to describe the framing.
+- A cheap motion check decides when the pose model runs: full rate while you move (up to 15 Hz), about 4 Hz while you are still. A selector on the page switches to fixed rate, and the page shows on how many frames the pose model ran.
+- When too few joints are visible the coach gives no score and asks you to step back.
+- After 2 s of that, one picture goes to the local vision-language model, which says why it cannot see you (outside the frame, cut off, blocked, too dark). Simple rules answer if the model is unavailable.
+
+These ideas were first built and benchmarked in a single-arm prototype (see [Measured evidence](#measured-evidence)). The full-body coach itself has no accuracy or savings benchmark yet.
 
 ## How it works
 
 ```mermaid
 flowchart LR
     C[Camera or video] --> M[Motion check]
-    M --> S[Scheduler<br/>Arm lab]
+    M --> S[Scheduler]
     S --> P[MediaPipe Pose Lite<br/>CPU]
-    C -. full-body coach .-> P
     P --> F[Joint angles]
     F --> K[Compare with target]
     K --> Q[Qwen3.5-4B<br/>local VLM]
     Q --> V[Local text-to-speech]
     K --> U[On-screen feedback]
-    P -- joints unreliable --> A[Abstain]
-    A -- Arm lab, after 2 s --> Q
+    P -- joints unreliable --> A[Step back]
+    A -- after 2 s --> Q
 ```
 
 | Component | Role |
 |---|---|
 | MediaPipe Pose Landmarker Lite (float16) | Body landmarks, on the CPU |
-| KineEdge geometry | 2D joint angles, matching, holds and repetitions |
-| Qwen3.5-4B (Q4_K_M GGUF + mmproj) | Words the correction from the target picture, the current picture and the measured differences; checks framing in the Arm lab |
+| KineEdge geometry | 2D joint angles, matching, holds and repetitions, motion-based pose scheduling |
+| Qwen3.5-4B (Q4_K_M GGUF + mmproj) | Words the correction from the target picture, the current picture and the measured differences; explains why the body cannot be seen |
 | Browser speech synthesis | Reads the sentence with a local Windows voice |
 | FastAPI + vanilla HTML/CSS/JS | Loopback-only server and interface |
 
@@ -136,8 +135,7 @@ Open http://127.0.0.1:8000/ and allow the camera.
 | Page | Address |
 |---|---|
 | Full-body coach | http://127.0.0.1:8000/ |
-| Arm lab | http://127.0.0.1:8000/arm |
-| In-app story (Arm lab) | http://127.0.0.1:8000/story |
+| In-app story | http://127.0.0.1:8000/story |
 
 1. Load a trainer video, or turn on the camera and capture a pose.
 2. Remove any pose you do not want.
@@ -154,14 +152,14 @@ Open http://127.0.0.1:8000/ and allow the camera.
 | `KINEEDGE_VLM_MODEL` | `qwen3.5-4b` | Model identifier |
 | `KINEEDGE_VLM` | `on` | `off` disables the model (degraded fallback) |
 | `KINEEDGE_POSE_MODEL` | `local_data/models/pose_landmarker_lite.task` | Pose model file |
-| `KINEEDGE_REF_DIR` | `local_data/references` | Saved Arm lab references |
+| `KINEEDGE_REF_DIR` | `local_data/references` | Saved single-arm prototype references |
 
 ## HTTP API
 
 | Method and path | Purpose |
 |---|---|
 | `GET /api/health` | Pose and model status |
-| `POST /api/session` | Start an Arm lab session |
+| `POST /api/session` | Start a single-arm prototype session (used by the benchmarks) |
 | `POST /api/session/{sid}/frame` | Send one frame |
 | `POST /api/session/{sid}/finish`, `/stop` | End a recording or session |
 | `GET`, `POST /api/session/{sid}/context` | Framing check |
@@ -173,10 +171,11 @@ Open http://127.0.0.1:8000/ and allow the camera.
 | `GET`, `DELETE /api/coach/poses`, `DELETE /api/coach/poses/{index}` | Manage target poses |
 | `POST /api/coach/capture`, `/restart` | Capture a pose, restart a routine |
 | `POST /api/coach/advice` | One coaching sentence |
+| `POST /api/coach/scheduler?mode=adaptive\|fixed` | Choose when the pose model runs |
 
 ## Measured evidence
 
-Arm lab only. Fixed-rate against adaptive pose scheduling on identical frames, median of 3 runs.
+Single-arm prototype only, not the full-body coach. Fixed-rate against adaptive pose scheduling on identical frames, median of 3 runs.
 
 | Input | Mode | Pose calls | Reps | Pipeline s | CPU s | Pose p95 ms |
 |---|---|---:|---:|---:|---:|---:|
@@ -210,7 +209,7 @@ Full data: [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md) and [`benchmarks/res
 ## Privacy
 
 - Frames go only to the loopback server and the loopback model. KineEdge does not record video.
-- Target poses of the full-body coach, including their pictures, are saved in `local_data/coach_poses.json`. Arm lab references (angle trajectories) are saved in `local_data/references/`. Both can be deleted in the interface.
+- Target poses of the full-body coach, including their pictures, are saved in `local_data/coach_poses.json`. Single-arm prototype references (angle trajectories) are saved in `local_data/references/`. Both can be deleted in the interface.
 - LM Studio keeps its own request log under `.lmstudio/server-logs`. In the log checked during development, image data was truncated to a few characters, while prompts and replies were recorded.
 - MediaPipe is pinned to 0.10.21 because 1.3.0 was observed contacting a Google logging endpoint.
 
@@ -218,7 +217,7 @@ Full data: [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md) and [`benchmarks/res
 
 - Not a medical device. No clinical validation, diagnosis, prescription or safety guarantee.
 - One person. Comparison is 2D, so match the camera angle of the target.
-- The full-body coach has no accuracy benchmark, and the quality of its sentences has not been scored.
+- The full-body coach has no accuracy benchmark, no measured savings from its scheduler, and the quality of its sentences has not been scored.
 - Benchmarks use public jumping-jack and ant videos, not rehabilitation footage. Repetition counts were produced in a single machine-assisted pass and not independently verified.
 - Call and CPU-time reductions are not energy measurements.
 - Results come from a high-end laptop and say nothing about affordable hardware or phones.
@@ -228,7 +227,7 @@ Full data: [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md) and [`benchmarks/res
 
 ```text
 kineedge/       server, pose, geometry, scheduler, coach, vision-language worker
-web/            full-body coach, Arm lab and story pages
+web/            full-body coach and story pages
 benchmarks/     offline runner, model evaluation, results
 tests/          unit and API tests
 presentation/   interactive presentation deck
